@@ -296,7 +296,7 @@ final class EditPost extends Component
 }
 ```
 
-Public, non-static properties are read, including those a trait adds. A trait property is reported in the trait file, once for each component that uses the trait, and the namespace check uses the component's namespace. An id the user picks on purpose (a select, a checkbox list) is fine when the server validates or scopes it; mark it with an ignore that says how:
+Public, non-static properties are read, including those a constructor promotes and those a trait adds. A trait property is reported in the trait file, once for each component that uses the trait, and the namespace check uses the component's namespace. An id the user picks on purpose (a select, a checkbox list) is fine when the server validates or scopes it; mark it with an ignore that says how:
 
 ```php
 public ?int $authorId = null; // @phpstan-ignore hihaho.livewire.unlockedIdProperty (validated with exists, scoped to the user's team)

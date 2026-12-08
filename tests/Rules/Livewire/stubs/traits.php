@@ -55,3 +55,16 @@ final class RedeclaresTheTraitId extends Component
 
     public int $videoId = 0;
 }
+
+trait PromotesAnId
+{
+    public function __construct(
+        public int $promotedVideoId = 0,
+    ) {}
+}
+
+final class UsesPromotingTrait extends Component
+{
+    use PromotesAnId;
+}
+
