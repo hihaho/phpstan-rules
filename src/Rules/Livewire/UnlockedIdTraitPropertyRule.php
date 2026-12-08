@@ -15,8 +15,11 @@ use PHPStan\Rules\Rule;
  * reads a trait once per class that uses it, so the error lands in the trait
  * file and names the component.
  *
+ * The namespace check uses the component's namespace, read from its class
+ * name. An anonymous class has none there, so a trait it uses is not checked.
+ *
  * @implements Rule<InTraitNode>
- * @see UnlockedIdPropertyRuleTest
+ * @see UnlockedIdTraitPropertyRuleTest
  */
 final readonly class UnlockedIdTraitPropertyRule implements Rule
 {
@@ -44,6 +47,8 @@ final readonly class UnlockedIdTraitPropertyRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        return $this->properties->errors($node->getImplementingClassReflection(), $node->getOriginalNode());
+        $component = $node->getImplementingClassReflection();
+
+        return $this->properties->errors($component->getNativeReflection()->getNamespaceName(), $component, $node->getOriginalNode());
     }
 }

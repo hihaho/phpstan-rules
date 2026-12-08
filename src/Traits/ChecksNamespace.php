@@ -16,9 +16,15 @@ trait ChecksNamespace
      */
     protected function namespaceStartsWithAny(Scope $scope, array $namespaces): bool
     {
-        $scopeNamespace = $scope->getNamespace();
+        return $this->namespaceMatchesAny($scope->getNamespace(), $namespaces);
+    }
 
-        return array_any($namespaces, fn (string $namespace) => $this->scopeNamespaceMatchesPrefix($scopeNamespace, $namespace));
+    /**
+     * @param  list<string>  $namespaces
+     */
+    protected function namespaceMatchesAny(?string $namespace, array $namespaces): bool
+    {
+        return array_any($namespaces, fn (string $prefix) => $this->scopeNamespaceMatchesPrefix($namespace, $prefix));
     }
 
     private function scopeNamespaceMatchesPrefix(?string $scopeNamespace, string $namespace): bool

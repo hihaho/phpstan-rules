@@ -4,6 +4,7 @@ namespace App\Livewire\Stubs\Traits;
 
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Vendor\Package\Traits\SelectsFolders;
 
 trait SelectsVideos
 {
@@ -33,4 +34,24 @@ final class SecondComponent extends Component
 final class NotAComponent
 {
     use SelectsVideos;
+}
+
+final class UsesTraitFromOutside extends Component
+{
+    use SelectsFolders;
+}
+
+final class LocksTheTraitId extends Component
+{
+    use SelectsVideos;
+
+    #[Locked]
+    public int $videoId = 0;
+}
+
+final class RedeclaresTheTraitId extends Component
+{
+    use SelectsVideos;
+
+    public int $videoId = 0;
 }

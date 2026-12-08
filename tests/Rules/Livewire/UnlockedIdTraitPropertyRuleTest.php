@@ -15,6 +15,14 @@ final class UnlockedIdTraitPropertyRuleTest extends RuleTestCase
 {
     private const string TIP = 'Add #[Locked]. If the user picks this id on purpose and the server validates or scopes it, add @phpstan-ignore hihaho.livewire.unlockedIdProperty (reason).';
 
+    /**
+     * A trait is read only when its own file is analysed.
+     */
+    private const array FILES = [
+        __DIR__ . '/stubs/traits.php',
+        __DIR__ . '/stubs/traits-outside-namespace.php',
+    ];
+
     /** @var list<string> */
     private array $namespaces = ['App'];
 
@@ -29,15 +37,19 @@ final class UnlockedIdTraitPropertyRuleTest extends RuleTestCase
 
     /**
      * Reported in the trait file, once per Livewire component that uses it.
-     * Not reported: #[Locked], bool, protected, an ignore with a reason, and a
-     * class that is not a Livewire component.
+     * The component's namespace is checked, not the trait's: a trait from
+     * outside the configured namespaces is reported, and a component outside
+     * them is not. Not reported: #[Locked], bool, protected, an ignore with a
+     * reason, a class that is not a Livewire component, and a property the
+     * component declares again.
      */
     #[Test]
     public function flags_public_id_properties_a_trait_adds_to_a_component(): void
     {
-        $this->analyse([__DIR__ . '/stubs/traits.php'], [
-            [$this->message('FirstComponent', 'videoId'), 10, self::TIP],
-            [$this->message('SecondComponent', 'videoId'), 10, self::TIP],
+        $this->analyse(self::FILES, [
+            [$this->message('FirstComponent', 'videoId'), 11, self::TIP],
+            [$this->message('SecondComponent', 'videoId'), 11, self::TIP],
+            [$this->message('UsesTraitFromOutside', 'folderId'), 10, self::TIP],
         ]);
     }
 
@@ -46,7 +58,7 @@ final class UnlockedIdTraitPropertyRuleTest extends RuleTestCase
     {
         $this->excludeNamespaces = ['App\Livewire'];
 
-        $this->analyse([__DIR__ . '/stubs/traits.php'], []);
+        $this->analyse(self::FILES, []);
     }
 
     #[Test]
@@ -54,7 +66,7 @@ final class UnlockedIdTraitPropertyRuleTest extends RuleTestCase
     {
         $this->namespaces = [];
 
-        $this->analyse([__DIR__ . '/stubs/traits.php'], []);
+        $this->analyse(self::FILES, []);
     }
 
     private function message(string $class, string $property): string

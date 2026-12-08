@@ -52,6 +52,6 @@ final readonly class UnlockedIdPropertyRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        return $this->properties->errors($node->getClassReflection(), $node->getOriginalNode());
+        return $this->properties->errors($scope->getNamespace(), $node->getClassReflection(), $node->getOriginalNode());
     }
 }
