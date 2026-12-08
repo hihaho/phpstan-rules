@@ -194,6 +194,13 @@ services:
         tags:
             - phpstan.rules.rule
     -
+        class: Hihaho\PhpstanRules\Rules\Livewire\UnlockedIdTraitPropertyRule
+        arguments:
+            namespaces: %unlockedLivewireIdProperty.namespaces%
+            excludeNamespaces: %unlockedLivewireIdProperty.excludeNamespaces%
+        tags:
+            - phpstan.rules.rule
+    -
         class: Hihaho\PhpstanRules\Rules\Conventions\InheritableSettingReadRule
         arguments:
             inheritableSettings: %inheritableSettings%
