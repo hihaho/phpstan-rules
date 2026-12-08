@@ -17,6 +17,7 @@ jobs:
       RELEASE_TARGET: ${{ github.event.release.target_commitish }}
       RELEASE_BODY: ${{ github.event.release.body }}
       RELEASE_URL: ${{ github.event.release.html_url }}
+      RELEASE_DATE: ${{ github.event.release.published_at }}
 
     steps:
       - name: Checkout code
@@ -28,11 +29,11 @@ jobs:
           # Authorization` when create-pull-request prunes the remote.
           persist-credentials: false
 
+      # Inserts the entry as text. stefanzweifel/changelog-updater-action
+      # rendered the whole file again, which added a blank line to every
+      # older code block on each release.
       - name: Update Changelog
-        uses: stefanzweifel/changelog-updater-action@f7c43fed0c8760b25199be6eae5c28fc22830ec6 # v1.13.3
-        with:
-          latest-version: ${{ env.RELEASE_TAG }}
-          release-notes: ${{ env.RELEASE_BODY }}
+        run: .github/scripts/prepend-changelog.sh
 
       - name: Open CHANGELOG PR
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3

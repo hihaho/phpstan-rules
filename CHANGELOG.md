@@ -49,10 +49,6 @@ Every new rule is inert until you list the namespaces or classes it should check
 ```php
 html()->a($url, $title);              // reported: a() renders its content raw
 html()->a($url)->text($title);        // fine
-
-
-
-
 ```
 Concatenations, interpolations and `sprintf()` are judged part by part. Enable it with `unescapedHtml.namespaces`.
 
@@ -105,12 +101,6 @@ private function addColumn(string $table, string $column, Closure $definition): 
 
     Schema::table($table, $definition);
 }
-
-
-
-
-
-
 ```
 A column added to a 74.6M-row table without `->instant()` passed in silence. The call is now read as the invocations it performs: each call site pairs the table it passes with the definition it passes, so the outlier is reported and an ordinary table in the same helper is not. A parameter a call site omits resolves through its default.
 
@@ -126,12 +116,6 @@ foreach ($this->columns as $column => $definition) {
 
     Schema::table($this->table, $definition);
 }
-
-
-
-
-
-
 ```
 The list is read when one array literal fills the property and nothing else in the class touches it. A property written twice, extended with `+=`, passed to something that mutates it, or holding an entry that is not a closure written there reports `hihaho.database.uncheckableSchemaChange` instead. So does a loop that reassigns its own value variable, and a helper nothing in the class calls. Nested loops reusing a variable name resolve to the innermost binding. An array that is statically empty reports nothing, since the loop runs nothing.
 
@@ -161,13 +145,6 @@ private function addIndex(string $index, Closure $definition): void
 
     Schema::table($this->table, $definition);
 }
-
-
-
-
-
-
-
 ```
 3.16.0 walked literal closures only, so it reported nothing here — including index builds on an outlier table, the shape the rule exists to catch. The parameter is now traced back to the helper's own call sites, matching named arguments by name and positional ones by position, so two helpers altering two tables stay apart.
 
@@ -203,14 +180,6 @@ The rule reports these shapes on the tables a project declares as outliers, unde
 parameters:
     outlierTables:
         - video_sessions
-
-
-
-
-
-
-
-
 ```
 ```php
 Schema::table($this->table, function (Blueprint $table): void {
@@ -218,14 +187,6 @@ Schema::table($this->table, function (Blueprint $table): void {
     $table->string('external_learner_id', 255); // reported — no ->instant()
     $table->string('locale', 8)->instant();     // fine — MySQL rejects what it cannot apply instantly
 });
-
-
-
-
-
-
-
-
 ```
 Laravel's `ColumnDefinition::instant()` compiles to `algorithm=instant`, so asserting it makes MySQL refuse an operation it cannot apply instantly instead of silently rebuilding the table. Index and foreign-key work belongs in a job run outside the deploy.
 
@@ -277,17 +238,6 @@ parameters:
     traitRequiresInterface:
         App\Enums\Concerns\HasLocalization: App\Enums\Contracts\LocalizedEnumContract
         App\Enums\Concerns\SideMenu: App\Enums\Contracts\SideMenuContract
-
-
-
-
-
-
-
-
-
-
-
 ```
 ```php
 enum PortalPdfState: string          // reported — has localizationKey(), invisible to the contract
@@ -299,17 +249,6 @@ enum ActionType: int implements BaseActionType   // fine — BaseActionType exte
 {
     use HasLocalization;
 }
-
-
-
-
-
-
-
-
-
-
-
 ```
 Both sides resolve through reflection rather than the text of the `implements` clause, so an interface inherited through an intermediate interface or a parent class counts as implemented, and a trait reached through another trait or a parent class counts as used. Traits and interfaces are never flagged themselves. Names match case-insensitively, as PHP does. Identifier: `hihaho.conventions.traitRequiresInterface`.
 
@@ -341,18 +280,6 @@ final class Interaction extends Model
 // Load where actually needed:
 Interaction::query()->with('chapters')->get();
 $interaction->loadMissing('chapters');
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 An explicit empty `$with = []` (which restates Eloquent's own default and eager-loads nothing) is not flagged, and a `$with` property on any non-`Model` class is ignored. Detection keys off the declaring class being a `Model` subclass, so intermediate/abstract base models are covered transitively. Identifier: `hihaho.conventions.noEloquentWithProperty`.
 
@@ -374,19 +301,6 @@ parameters:
     stubbedMethods:
         Laravel\Nova\Fields\Number:
             onlyOnExport: '$this'   # Number::make(…)->onlyOnExport()->sortable() stays typed
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 `static`/`$this` follow the receiver (late static binding) and `self` is the configured class; any other value is parsed by the PHPDoc type-string resolver exactly as before. Method matching stays exact-class, so existing `stubbedMethods` behaviour is unchanged. This closes the gap where self-returning framework methods couldn't be expressed as a fixed type string and had to stay baselined.
 
@@ -410,20 +324,6 @@ parameters:
     routeFiles:
         - routes/web.php
         - routes/api.php
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 For each `Route::<verb>('uri/{param}', Action)` — an invokable `Controller::class` or a
 `[Controller::class, 'method']` — it reflects the action parameter Laravel would bind to each route parameter (matched by name or `Str::snake()`, exactly as the framework's `ImplicitRouteBinding` does), keeps its type when it's a `Model`, and unions across every route that declares the parameter. Explicit provider bindings take precedence.
@@ -481,46 +381,12 @@ It is opt-in via the new `routeBindingProviders` parameter — empty by default,
 parameters:
     routeBindingProviders:
         - App\Providers\RouteServiceProvider
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 ```php
 public function handle(Request $request): void
 {
     $video = $request->route('video_id'); // Video — no assert() needed
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 The closure parameter needs no annotation. The extension covers the relationship-existence call forms (`Route::model` and `Route::bind`), nullable (`?M`) and `M|null` union bind return types, class-constant parameter names (`Route::model(RouteParams::VIDEO, …)`, including typed constants), and providers whose `boot()` is inherited from a base class. It is conservative where the bound type isn't guaranteed: `route()` with no argument (returns the `Route` object), a default argument, a dynamic name, or an unknown parameter keeps its default type; `Route::bind()` closures without a return-type hint and `Route::model()` bindings with a missing-model callback are skipped.
 
@@ -548,24 +414,6 @@ public function scopeWithPublishedPosts(Builder $query): void
     // $q is Builder<Post> — Post::PUBLISHED resolves instead of erroring against base Model.
     $query->whereHas('posts', fn (Builder $q) => $q->where(Post::STATUS, Post::PUBLISHED));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 The extension is registered automatically — no configuration, and the closure needs no annotation: a bare `Builder` hint is narrowed in place and arrow functions are preserved. It also handles dotted nested relations (`'posts.comments'` → `Builder<Comment>`), calls on a relation (`$user->posts()->whereHas(...)`), custom builder subclasses, named arguments, and related models with a custom builder (Laravel's `HasBuilder` trait or an overridden `newEloquentBuilder()`) — those keep their builder type so relation-specific builder methods inside the closure still resolve.
 
@@ -592,25 +440,6 @@ public function ids(Collection $users): array
 {
     return $users->map(fn (User $user): int => $user->id)->values()->all(); // list<int>, no array_values()
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 The extension is registered automatically — no configuration. Two guards keep it sound: detection is syntactic (the receiver must be a direct `->values()` call, so a chain split across variables is left alone rather than guessed), and the receiver must be a `Support\Collection`/`LazyCollection` or subclass — so Eloquent collections benefit while a bare `Enumerable` or a custom implementation with unknown key semantics is never narrowed. Only `values()` is handled; `flatten()`, `collapse()`, and `flatMap()` are deliberately excluded because Laravel doesn't reliably type them as lists.
 
@@ -637,26 +466,6 @@ parameters:
             validPassword: string
         Illuminate\Testing\TestResponse:
             assertSeeLivewire: Illuminate\Testing\TestResponse
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 Return types are parsed with PHPStan's type-string resolver, so any valid PHPDoc type works (`string`, `array<int, int>`, a class name for chainable assertions, etc.). Stubbed methods accept any arguments — only the method name and its return type are modelled. Statically-called methods (e.g. facade `__callStatic`) are out of scope.
 
@@ -731,29 +540,6 @@ parameters:
             - Database\Factories
             - Tests
         outputPath: named-arguments-manifest.json
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ```
 `vendor/bin/phpstan analyse` then writes `named-arguments-manifest.json` — the positional-flag detection emitted as records (`{file, line, method, argIndex, paramName, value}`) instead of errors, raising no CI errors. It is a PHPStan Collector, not an error formatter, so it is independent of the gate rules and **unaffected by your baseline** — baselined sites still appear in the manifest, and it never touches `--error-format`.
 
