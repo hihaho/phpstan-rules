@@ -50,6 +50,7 @@ final class UnlockedIdTraitPropertyRuleTest extends RuleTestCase
             [$this->message('FirstComponent', 'videoId'), 11, self::TIP],
             [$this->message('SecondComponent', 'videoId'), 11, self::TIP],
             [$this->message('UsesTraitFromOutside', 'folderId'), 10, self::TIP],
+            [$this->message('UsesPromotingTrait', 'promotedVideoId'), 62, self::TIP],
         ]);
     }
 

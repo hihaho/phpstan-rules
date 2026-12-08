@@ -108,3 +108,22 @@ abstract class ParentWithId extends Component
 }
 
 final class ChildOfParentWithId extends ParentWithId {}
+
+final class PromotedProperties extends Component
+{
+    public function __construct(
+        public string $promotedUuid,
+        #[Locked]
+        public int $lockedPromotedId,
+        protected int $protectedPromotedId,
+        public bool $hasPromotedId,
+        int $plainParameterId,
+        public readonly int $readonlyPromotedId,
+        private int $privatePromotedId,
+        readonly int $implicitPublicId,
+        #[\Livewire\Attributes\Validate('required')]
+        public int $validatedPromotedId,
+    ) {}
+
+    public readonly int $readonlyId;
+}

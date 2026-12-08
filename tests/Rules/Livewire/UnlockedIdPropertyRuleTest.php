@@ -29,9 +29,10 @@ final class UnlockedIdPropertyRuleTest extends RuleTestCase
 
     /**
      * Not reported in the fixture: #[Locked] in any position of any attribute
-     * group, bool and ?bool, static, protected, private and promoted properties,
-     * names that only contain an id suffix, a class that is not a Livewire
-     * component, a property a trait adds, and the child of a reported parent.
+     * group, bool and ?bool, static, readonly, protected and private properties
+     * (promoted ones too), a plain constructor parameter, names that only
+     * contain an id suffix, a class that is not a Livewire component, a property
+     * a trait adds, and the child of a reported parent.
      */
     #[Test]
     public function flags_public_id_properties_without_locked(): void
@@ -52,7 +53,10 @@ final class UnlockedIdPropertyRuleTest extends RuleTestCase
             [$this->message('AttributedProperties', 'mixedId'), 79, self::TIP],           // a union that contains bool
             [$this->message('AttributedProperties', 'id'), 83, self::TIP],
             [$this->message('AttributedProperties', 'uuid'), 85, self::TIP],
+            [$this->message('AttributedProperties', 'promotedId'), 88, self::TIP],        // promoted by the constructor
             [$this->message('ParentWithId', 'parentId'), 107, self::TIP],                 // once, on the declaring class
+            [$this->message('PromotedProperties', 'promotedUuid'), 115, self::TIP],
+            [$this->message('PromotedProperties', 'validatedPromotedId'), 125, self::TIP], // on the property line, not the attribute line
         ]);
     }
 

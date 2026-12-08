@@ -3,8 +3,10 @@
 namespace Hihaho\PhpstanRules\Rules\Livewire;
 
 use Hihaho\PhpstanRules\Traits\ChecksNamespace;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\NullableType;
+use PhpParser\Node\Param;
 use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Property;
@@ -61,21 +63,45 @@ final readonly class UnlockedIdProperties
 
         $errors = [];
 
-        foreach ($declaration->getProperties() as $property) {
-            foreach ($this->unlockedIdItems($property) as $item) {
-                if ($this->isDeclaredAgain($component, $declaration, $item)) {
+        foreach ($this->unlockedIdNames($declaration) as $line => $names) {
+            foreach ($names as $name) {
+                if ($this->isDeclaredAgain($component, $declaration, $name)) {
                     continue;
                 }
 
-                $errors[] = RuleErrorBuilder::message("Public Livewire property {$component->getDisplayName()}::\${$item->name->toString()} holds an id but is not #[Locked], so the browser can change it.")
+                $errors[] = RuleErrorBuilder::message("Public Livewire property {$component->getDisplayName()}::\${$name} holds an id but is not #[Locked], so the browser can change it.")
                     ->identifier('hihaho.livewire.unlockedIdProperty')
                     ->tip('Add #[Locked]. If the user picks this id on purpose and the server validates or scopes it, add @phpstan-ignore hihaho.livewire.unlockedIdProperty (reason).')
-                    ->line($item->getStartLine())
+                    ->line($line)
                     ->build();
             }
         }
 
         return $errors;
+    }
+
+    /**
+     * Declared properties and the properties a constructor promotes, keyed by line.
+     *
+     * @return array<int, list<string>>
+     */
+    private function unlockedIdNames(ClassLike $declaration): array
+    {
+        $names = [];
+
+        foreach ($declaration->getProperties() as $property) {
+            foreach ($this->unlockedIdItems($property) as $item) {
+                $names[$item->getStartLine()][] = $item->name->toString();
+            }
+        }
+
+        foreach ($declaration->getMethod('__construct')->params ?? [] as $param) {
+            if ($param->var instanceof Variable && is_string($param->var->name) && $param->isPromoted() && $this->isClientWritable($param) && $this->isIdName($param->var->name)) {
+                $names[$param->var->getStartLine()][] = $param->var->name;
+            }
+        }
+
+        return $names;
     }
 
     private function isChecked(?string $namespace, ClassReflection $component): bool
@@ -89,10 +115,8 @@ final readonly class UnlockedIdProperties
      * A class can declare a property of its trait again. Livewire then reads the
      * class's declaration, and UnlockedIdPropertyRule checks it there.
      */
-    private function isDeclaredAgain(ClassReflection $component, ClassLike $declaration, PropertyItem $item): bool
+    private function isDeclaredAgain(ClassReflection $component, ClassLike $declaration, string $name): bool
     {
-        $name = $item->name->toString();
-
         return $declaration instanceof Trait_
             && $component->hasNativeProperty($name)
             && $component->getNativeProperty($name)->getDeclaringTrait() === null;
@@ -109,30 +133,37 @@ final readonly class UnlockedIdProperties
 
         return array_values(array_filter(
             $property->props,
-            static fn (PropertyItem $item): bool => preg_match(self::ID_NAME_PATTERN, $item->name->toString()) === 1,
+            fn (PropertyItem $item): bool => $this->isIdName($item->name->toString()),
         ));
     }
 
+    private function isIdName(string $name): bool
+    {
+        return preg_match(self::ID_NAME_PATTERN, $name) === 1;
+    }
+
     /**
-     * A bool flag cannot point at a record, and static properties are not part
-     * of the component state Livewire sends to the browser.
+     * A bool flag cannot point at a record, static properties are not part of
+     * the component state Livewire sends to the browser, and a readonly property
+     * cannot change once it is set.
      */
-    private function isClientWritable(Property $property): bool
+    private function isClientWritable(Property|Param $property): bool
     {
         return $property->isPublic()
-            && ! $property->isStatic()
+            && ! $property->isReadonly()
+            && (! $property instanceof Property || ! $property->isStatic())
             && ! $this->isBool($property)
             && ! $this->isLocked($property);
     }
 
-    private function isBool(Property $property): bool
+    private function isBool(Property|Param $property): bool
     {
         $type = $property->type instanceof NullableType ? $property->type->type : $property->type;
 
         return $type instanceof Identifier && $type->toLowerString() === 'bool';
     }
 
-    private function isLocked(Property $property): bool
+    private function isLocked(Property|Param $property): bool
     {
         foreach ($property->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {
