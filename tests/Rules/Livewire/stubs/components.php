@@ -119,5 +119,11 @@ final class PromotedProperties extends Component
         public bool $hasPromotedId,
         int $plainParameterId,
         public readonly int $readonlyPromotedId,
+        private int $privatePromotedId,
+        readonly int $implicitPublicId,
+        #[\Livewire\Attributes\Validate('required')]
+        public int $validatedPromotedId,
     ) {}
+
+    public readonly int $readonlyId;
 }

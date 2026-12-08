@@ -97,7 +97,7 @@ final readonly class UnlockedIdProperties
 
         foreach ($declaration->getMethod('__construct')->params ?? [] as $param) {
             if ($param->var instanceof Variable && is_string($param->var->name) && $param->isPromoted() && $this->isClientWritable($param) && $this->isIdName($param->var->name)) {
-                $names[$param->getStartLine()][] = $param->var->name;
+                $names[$param->var->getStartLine()][] = $param->var->name;
             }
         }
 
@@ -143,12 +143,14 @@ final readonly class UnlockedIdProperties
     }
 
     /**
-     * A bool flag cannot point at a record, and static properties are not part
-     * of the component state Livewire sends to the browser.
+     * A bool flag cannot point at a record, static properties are not part of
+     * the component state Livewire sends to the browser, and a readonly property
+     * cannot change once it is set.
      */
     private function isClientWritable(Property|Param $property): bool
     {
         return $property->isPublic()
+            && ! $property->isReadonly()
             && (! $property instanceof Property || ! $property->isStatic())
             && ! $this->isBool($property)
             && ! $this->isLocked($property);
