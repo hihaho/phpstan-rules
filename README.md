@@ -272,6 +272,7 @@ Flag a public id property on a Livewire component or form object that is not `#[
 | Rule                     | Targets                                                    | Identifier                           |
 |--------------------------|------------------------------------------------------------|--------------------------------------|
 | `UnlockedIdPropertyRule` | public `id`, `*Id`, `*Ids`, `*Uuid`, `*_id` … property without `#[Locked]` | `hihaho.livewire.unlockedIdProperty` |
+| `UnlockedIdTraitPropertyRule` | the same, declared in a trait that a Livewire component uses | `hihaho.livewire.unlockedIdProperty` |
 
 It checks nothing by default. Each project lists the namespaces to check:
 
@@ -295,7 +296,7 @@ final class EditPost extends Component
 }
 ```
 
-Only the class's own public, non-static properties are read, not ones a trait adds. An id the user picks on purpose (a select, a checkbox list) is fine when the server validates or scopes it; mark it with an ignore that says how:
+Public, non-static properties are read, including those a trait adds. A trait property is reported in the trait file, once for each component that uses the trait, and the namespace check uses the component's namespace. An id the user picks on purpose (a select, a checkbox list) is fine when the server validates or scopes it; mark it with an ignore that says how:
 
 ```php
 public ?int $authorId = null; // @phpstan-ignore hihaho.livewire.unlockedIdProperty (validated with exists, scoped to the user's team)

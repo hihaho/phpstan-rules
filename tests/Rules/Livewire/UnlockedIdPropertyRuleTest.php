@@ -62,6 +62,34 @@ final class UnlockedIdPropertyRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/stubs/ignored.php'], []);
     }
 
+    /**
+     * An anonymous class has no namespace in its name, so the namespace of the
+     * file that declares it is checked. Its name holds a file path, which
+     * PHPStan can print relative or absolute: assert around it.
+     */
+    #[Test]
+    public function flags_an_anonymous_component(): void
+    {
+        $errors = $this->gatherAnalyserErrors([__DIR__ . '/stubs/anonymous.php']);
+
+        $this->assertCount(1, $errors);
+        $this->assertSame(10, $errors[0]->getLine());
+        $this->assertStringStartsWith('Public Livewire property Livewire\Component@anonymous', $errors[0]->getMessage());
+        $this->assertStringEndsWith('::$videoId holds an id but is not #[Locked], so the browser can change it.', $errors[0]->getMessage());
+    }
+
+    /**
+     * Reported once, on the component's own declaration: the trait rule skips
+     * a trait property that the component declares again.
+     */
+    #[Test]
+    public function flags_a_trait_property_the_component_declares_again(): void
+    {
+        $this->analyse([__DIR__ . '/stubs/traits.php'], [
+            [$this->message('Traits\RedeclaresTheTraitId', 'videoId'), 56, self::TIP],
+        ]);
+    }
+
     #[Test]
     public function ignores_classes_outside_the_configured_namespaces(): void
     {
