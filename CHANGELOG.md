@@ -2,6 +2,15 @@
 
 All notable changes to `hihaho/phpstan-rules` will be documented in this file.
 
+## v4.1.0 - 2026-12-08
+
+<!-- verified-sha: d76b73bcb8ad153eb313413dc284159ce5676e4b -->
+### Added
+
+- `hihaho.livewire.unlockedIdProperty` now also checks the public id properties that a trait adds to a Livewire component or form object. The new `UnlockedIdTraitPropertyRule` reports such a property in the trait file, once for each component that uses the trait, and names the component. The namespace lists match the component's namespace, not the trait's. One `@phpstan-ignore` on the trait property covers every component. A property that the component declares again is checked only on the component. If you set `unlockedLivewireIdProperty.namespaces`, you can see new errors after upgrading. ([#117](https://github.com/hihaho/phpstan-rules/pull/117))
+
+**Full changelog**: https://github.com/hihaho/phpstan-rules/compare/v4.0.1...v4.1.0
+
 ## v4.0.1 - 2026-11-19
 
 <!-- verified-sha: 83133ada9970c375357c70f2a9bebcb47c40bf4b -->
@@ -30,6 +39,7 @@ Every new rule is inert until you list the namespaces or classes it should check
 ```php
 html()->a($url, $title);              // reported: a() renders its content raw
 html()->a($url)->text($title);        // fine
+
 
 
 ```
@@ -88,6 +98,7 @@ private function addColumn(string $table, string $column, Closure $definition): 
 
 
 
+
 ```
 A column added to a 74.6M-row table without `->instant()` passed in silence. The call is now read as the invocations it performs: each call site pairs the table it passes with the definition it passes, so the outlier is reported and an ordinary table in the same helper is not. A parameter a call site omits resolves through its default.
 
@@ -103,6 +114,7 @@ foreach ($this->columns as $column => $definition) {
 
     Schema::table($this->table, $definition);
 }
+
 
 
 
@@ -136,6 +148,7 @@ private function addIndex(string $index, Closure $definition): void
 
     Schema::table($this->table, $definition);
 }
+
 
 
 
@@ -182,6 +195,7 @@ parameters:
 
 
 
+
 ```
 ```php
 Schema::table($this->table, function (Blueprint $table): void {
@@ -189,6 +203,7 @@ Schema::table($this->table, function (Blueprint $table): void {
     $table->string('external_learner_id', 255); // reported — no ->instant()
     $table->string('locale', 8)->instant();     // fine — MySQL rejects what it cannot apply instantly
 });
+
 
 
 
@@ -255,6 +270,7 @@ parameters:
 
 
 
+
 ```
 ```php
 enum PortalPdfState: string          // reported — has localizationKey(), invisible to the contract
@@ -266,6 +282,7 @@ enum ActionType: int implements BaseActionType   // fine — BaseActionType exte
 {
     use HasLocalization;
 }
+
 
 
 
@@ -316,6 +333,7 @@ $interaction->loadMissing('chapters');
 
 
 
+
 ```
 An explicit empty `$with = []` (which restates Eloquent's own default and eager-loads nothing) is not flagged, and a `$with` property on any non-`Model` class is ignored. Detection keys off the declaring class being a `Model` subclass, so intermediate/abstract base models are covered transitively. Identifier: `hihaho.conventions.noEloquentWithProperty`.
 
@@ -337,6 +355,7 @@ parameters:
     stubbedMethods:
         Laravel\Nova\Fields\Number:
             onlyOnExport: '$this'   # Number::make(…)->onlyOnExport()->sortable() stays typed
+
 
 
 
@@ -371,6 +390,7 @@ parameters:
     routeFiles:
         - routes/web.php
         - routes/api.php
+
 
 
 
@@ -455,12 +475,14 @@ parameters:
 
 
 
+
 ```
 ```php
 public function handle(Request $request): void
 {
     $video = $request->route('video_id'); // Video — no assert() needed
 }
+
 
 
 
@@ -503,6 +525,7 @@ public function scopeWithPublishedPosts(Builder $query): void
     // $q is Builder<Post> — Post::PUBLISHED resolves instead of erroring against base Model.
     $query->whereHas('posts', fn (Builder $q) => $q->where(Post::STATUS, Post::PUBLISHED));
 }
+
 
 
 
@@ -562,6 +585,7 @@ public function ids(Collection $users): array
 
 
 
+
 ```
 The extension is registered automatically — no configuration. Two guards keep it sound: detection is syntactic (the receiver must be a direct `->values()` call, so a chain split across variables is left alone rather than guessed), and the receiver must be a `Support\Collection`/`LazyCollection` or subclass — so Eloquent collections benefit while a bare `Enumerable` or a custom implementation with unknown key semantics is never narrowed. Only `values()` is handled; `flatten()`, `collapse()`, and `flatMap()` are deliberately excluded because Laravel doesn't reliably type them as lists.
 
@@ -588,6 +612,7 @@ parameters:
             validPassword: string
         Illuminate\Testing\TestResponse:
             assertSeeLivewire: Illuminate\Testing\TestResponse
+
 
 
 
@@ -680,6 +705,7 @@ parameters:
             - Database\Factories
             - Tests
         outputPath: named-arguments-manifest.json
+
 
 
 
