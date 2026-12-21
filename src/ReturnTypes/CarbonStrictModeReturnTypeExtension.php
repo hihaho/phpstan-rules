@@ -23,7 +23,9 @@ use PHPStan\Type\TypeCombinator;
  * without it. create(), createFromFormat() and the ISO and locale variants return its result
  * (create() with a date string goes to parse(), which never returns null). createSafe() returns null
  * only on its own non-strict paths. Strict mode is on by default. createFromFormat() first calls
- * static::$createFromFormatFunction when a subclass sets one, so that has to stay unset too.
+ * static::$createFromFormatFunction when a subclass sets one, so that has to stay unset too, and
+ * these methods call rawCreateFromFormat() and isStrictModeEnabled() through static::, so a
+ * subclass must not override those either. The preset states both conditions.
  *
  * make() is left out: it returns null for input it does not take as a date, such as an empty
  * string, in strict mode too.

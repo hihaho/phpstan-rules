@@ -2,9 +2,6 @@
 
 namespace Hihaho\PhpstanRules\Tests;
 
-/**
- * Runs a type-extension or preset test under calebdw/phpstan-laravel.
- */
 trait RunsUnderCalebdw
 {
     /**

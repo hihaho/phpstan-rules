@@ -10,11 +10,6 @@ use PHPStan\Reflection\ParametersAcceptor;
 use PHPStan\TrinaryLogic;
 use PHPStan\Type\Type;
 
-/**
- * A Mockery spy method called statically on a facade, declared by
- * {@see FacadeSpyMethodsClassReflectionExtension}: the facade's static method with the signature
- * of `MockInterface`'s instance method.
- */
 final readonly class FacadeSpyMethodReflection implements MethodReflection
 {
     public function __construct(

@@ -13,8 +13,7 @@ use PHPStan\Type\Type;
 
 /**
  * Types `Mockery::mock()` and `Mockery::spy()` of a final class as the class and `MockInterface`
- * instead of the `never` phpstan/phpstan-mockery makes of it. Only the first argument is read.
- * Loaded by the opt-in preset `presets/final-class-mocks.neon`.
+ * instead of the `never` phpstan/phpstan-mockery makes of it. Loaded by the opt-in preset `presets/final-class-mocks.neon`.
  */
 final readonly class FinalClassMockeryReturnTypeExtension implements DynamicStaticMethodReturnTypeExtension
 {

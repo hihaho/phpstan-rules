@@ -8,6 +8,7 @@ use Mockery\LegacyMockInterface;
 use Mockery\MockInterface;
 use PhpParser\Node\Arg;
 use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\IntersectionType;
@@ -23,21 +24,15 @@ use PHPUnit\Framework\MockObject\Stub;
  * class cannot implement an interface it does not declare; dg/bypass-finals removes the `final`
  * keyword at runtime, so the double does both.
  *
- * Nothing is narrowed unless dg/bypass-finals is installed, the first argument names one or more
- * final classes, and none of them is an enum.
+ * Nothing is narrowed unless dg/bypass-finals is installed and every class the first argument
+ * names is a final class written in PHP.
  *
  * @internal
  */
 final readonly class FinalClassMockTyper
 {
-    /**
-     * Laravel's InteractsWithContainer methods, each returning a Mockery double.
-     */
     private const array LARAVEL_METHODS = ['mock', 'partialmock', 'spy'];
 
-    /**
-     * PHPUnit's TestCase methods => the interface of the double each returns.
-     */
     private const array PHPUNIT_METHODS = [
         'createstub' => Stub::class,
         'createconfiguredstub' => Stub::class,
@@ -46,22 +41,13 @@ final readonly class FinalClassMockTyper
         'createpartialmock' => MockObject::class,
     ];
 
-    /**
-     * The interfaces a Mockery or PHPUnit double implements on top of the class it doubles.
-     */
     private const array DOUBLE_INTERFACES = [MockInterface::class, LegacyMockInterface::class, MockObject::class, Stub::class];
 
-    /**
-     * @param  string  $bypassFinalsClass  the class whose presence shows dg/bypass-finals is installed
-     */
     public function __construct(
         private ReflectionProvider $reflectionProvider,
         private string $bypassFinalsClass = BypassFinals::class,
     ) {}
 
-    /**
-     * The interface of the double a test case method returns, or null for any other method.
-     */
     public function testCaseDoubleInterface(MethodReflection $methodReflection): ?string
     {
         $name = strtolower($methodReflection->getName());
@@ -76,8 +62,8 @@ final readonly class FinalClassMockTyper
     }
 
     /**
-     * The type of a double made from the class or classes the first argument names, or null when
-     * one of them is not a final class.
+     * The type of a double of the final class or classes the first argument names, or null to keep
+     * the declared type.
      */
     public function type(?Arg $firstArg, Scope $scope, string $doubleInterface): ?Type
     {
@@ -94,11 +80,13 @@ final readonly class FinalClassMockTyper
         $types = [];
 
         foreach ($classNames as $className) {
-            if (! $this->isFinalClass($className->getValue())) {
+            $finalClass = $this->finalClass($className->getValue());
+
+            if (! $finalClass instanceof ClassReflection) {
                 return null;
             }
 
-            $types[] = new IntersectionType([new ObjectType($className->getValue()), new ObjectType($doubleInterface)]);
+            $types[] = new IntersectionType([new ObjectType($finalClass->getName()), new ObjectType($doubleInterface)]);
         }
 
         return TypeCombinator::union(...$types);
@@ -124,10 +112,6 @@ final readonly class FinalClassMockTyper
             : null;
     }
 
-    /**
-     * What a member of a PHPDoc intersection is: a double's interface, a final class, another
-     * interface, or null for anything else.
-     */
     private function kindOf(Type $type): ?string
     {
         $classNames = $type->getObjectClassNames();
@@ -137,8 +121,8 @@ final readonly class FinalClassMockTyper
         }
 
         return match (true) {
-            in_array($classNames[0], self::DOUBLE_INTERFACES, true) => 'double',
-            $this->isFinalClass($classNames[0]) => 'final',
+            $this->isDoubleInterface($classNames[0]) => 'double',
+            $this->finalClass($classNames[0]) instanceof ClassReflection => 'final',
             $this->reflectionProvider->getClass($classNames[0])->isInterface() => 'interface',
             default => null,
         };
@@ -149,14 +133,24 @@ final readonly class FinalClassMockTyper
         return $this->reflectionProvider->hasClass($this->bypassFinalsClass);
     }
 
-    private function isFinalClass(string $className): bool
+    public function isDoubleInterface(string $className): bool
+    {
+        return in_array($className, self::DOUBLE_INTERFACES, true);
+    }
+
+    /**
+     * A built-in final class stays final: dg/bypass-finals rewrites only PHP source files.
+     */
+    private function finalClass(string $className): ?ClassReflection
     {
         if (! $this->reflectionProvider->hasClass($className)) {
-            return false;
+            return null;
         }
 
         $classReflection = $this->reflectionProvider->getClass($className);
 
-        return $classReflection->isFinalByKeyword() && ! $classReflection->isEnum();
+        return $classReflection->isFinalByKeyword() && ! $classReflection->isEnum() && ! $classReflection->isBuiltin()
+            ? $classReflection
+            : null;
     }
 }

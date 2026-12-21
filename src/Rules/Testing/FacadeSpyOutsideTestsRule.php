@@ -14,14 +14,8 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * Reports a facade's Mockery spy method, `shouldHaveReceived()` or `shouldNotHaveReceived()`,
- * called outside the test paths. {@see FacadeSpyMethodsClassReflectionExtension} declares them on
- * every facade, but they exist only once a test spies the facade: anywhere else the call reaches
- * the real root and fails.
- *
- * A path pattern is matched with fnmatch() against the absolute path of the analysed file. A
- * pattern that starts with `*` or `/` is used as it is; any other is relative to the working
- * directory. With no patterns configured, any file under a `tests` directory is a test.
+ * {@see FacadeSpyMethodsClassReflectionExtension} declares these on every facade, but they exist
+ * only once a test spies it: anywhere else the call reaches the real root and fails.
  *
  * @implements Rule<StaticCall>
  */
@@ -41,10 +35,12 @@ final readonly class FacadeSpyOutsideTestsRule implements Rule
         array $testPaths,
         string $workingDirectory,
     ) {
+        $root = rtrim($workingDirectory, '/');
+
         $this->testPaths = array_map(
             static fn (string $path): string => str_starts_with($path, '*') || str_starts_with($path, '/')
                 ? $path
-                : rtrim($workingDirectory, '/') . '/' . $path,
+                : "{$root}/{$path}",
             $testPaths === [] ? self::DEFAULT_TEST_PATHS : $testPaths,
         );
     }
@@ -59,7 +55,7 @@ final readonly class FacadeSpyOutsideTestsRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         if (! $node->name instanceof Identifier
-            || ! in_array($node->name->toLowerString(), FacadeSpyMethodsClassReflectionExtension::METHODS, true)
+            || ! in_array($node->name->toLowerString(), FacadeSpyMethodsClassReflectionExtension::LOWER_CASED_METHODS, true)
             || $this->isTestFile($scope->getFile())) {
             return [];
         }

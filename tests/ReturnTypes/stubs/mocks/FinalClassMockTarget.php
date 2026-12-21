@@ -2,8 +2,10 @@
 
 namespace Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks;
 
+use Closure;
 use Countable;
 use Illuminate\Foundation\Testing\TestCase;
+use Missing\Service;
 use Mockery;
 use Mockery\MockInterface;
 use Orchestra\Testbench\TestCase as TestbenchTestCase;
@@ -19,6 +21,8 @@ final class FinalService
         return 1;
     }
 }
+
+final class OtherFinalService {}
 
 class OpenService {}
 
@@ -61,12 +65,10 @@ abstract class PhpUnitDoublesTest extends PhpUnitTestCase
         assertType('Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks\FinalService&PHPUnit\Framework\MockObject\MockObject', $this->createConfiguredMock(FinalService::class, ['run' => 2]));
         assertType('Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks\FinalService&PHPUnit\Framework\MockObject\MockObject', $this->createPartialMock(FinalService::class, ['run']));
         assertType('Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks\OpenService&PHPUnit\Framework\MockObject\Stub', $this->createStub(OpenService::class));
+        assertType('*NEVER*', $this->createMock(Closure::class));
     }
 }
 
-/**
- * A test case's own mock() helper, outside Laravel's container trait, keeps its declared type.
- */
 abstract class OwnMockHelperTest extends PhpUnitTestCase
 {
     public function exercise(): void
@@ -86,7 +88,7 @@ abstract class OwnMockHelperTest extends PhpUnitTestCase
 /**
  * @param  class-string<FinalService>|class-string<OpenService>  $either
  */
-function mockery(string $either): void
+function mockery(string $either, bool $flag): void
 {
     assertType('Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks\FinalService&Mockery\MockInterface', Mockery::mock(FinalService::class));
     assertType('Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks\FinalService&Mockery\MockInterface', Mockery::spy(FinalService::class));
@@ -94,6 +96,12 @@ function mockery(string $either): void
     assertType('Mockery\MockInterface', Mockery::mock(OpenService::class));
     assertType('Mockery\MockInterface', Mockery::mock(ServiceStatus::class));
     assertType('Mockery\MockInterface', Mockery::mock($either));
+    assertType('(Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks\FinalService&Mockery\MockInterface)|(Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks\OtherFinalService&Mockery\MockInterface)', Mockery::mock($flag ? FinalService::class : OtherFinalService::class));
+    assertType('Mockery\MockInterface', Mockery::mock($flag ? FinalService::class : OpenService::class));
+    assertType('Mockery\MockInterface', Mockery::mock('alias:' . FinalService::class));
+    assertType('Mockery\MockInterface', Mockery::mock('Missing\Service'));
+    assertType('Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks\FinalService&Mockery\MockInterface', Mockery::mock('\\' . FinalService::class));
+    assertType('array{Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\mocks\FinalService&Mockery\MockInterface}', phpDoc(null));
 }
 
 /**
@@ -111,6 +119,10 @@ function phpDoc(mixed $stubbed): array
     /** @var FinalService&Countable $impossible */
     $impossible = Mockery::mock(FinalService::class);
     assertType('*NEVER*', $impossible);
+
+    /** @var Service&MockInterface $unknown */
+    $unknown = Mockery::mock(FinalService::class);
+    assertType('Missing\Service&Mockery\MockInterface', $unknown);
 
     return [$mocked];
 }

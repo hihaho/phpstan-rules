@@ -1,7 +1,7 @@
 # Types a test double of a final class as the class and the double's interface, such as
-# FinalService&MockInterface, instead of the never PHPStan makes of it. Include it only when
-# dg/bypass-finals removes the final keyword in the test run; without the package installed the
-# preset changes nothing.
+# FinalService&MockInterface, instead of never, or the bare MockInterface that Mockery::mock()
+# declares without phpstan/phpstan-mockery. Include it only when dg/bypass-finals removes the
+# final keyword in the test run; without the package installed the preset changes nothing.
 #
 # Covers Laravel's mock(), partialMock() and spy(), Mockery::mock() and Mockery::spy() (first
 # argument only), PHPUnit's createStub(), createConfiguredStub(), createMock(),

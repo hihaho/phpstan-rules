@@ -669,7 +669,7 @@ includes:
 PHPStan cannot check what makes this safe, so include the preset only when both hold:
 
 - strict mode stays on globally: nothing calls `useStrictMode(false)` (on Carbon, CarbonImmutable or the `Date` facade) or sets `strictMode => false` on Carbon's default factory. A separate `new Factory(['strictMode' => false])` is fine, because calls through it are not narrowed.
-- no Carbon subclass sets `$createFromFormatFunction`, which `createFromFormat()` calls first
+- no Carbon subclass sets `$createFromFormatFunction`, which `createFromFormat()` calls first, or overrides a method these call, such as `rawCreateFromFormat()` or `isStrictModeEnabled()`
 
 ```php
 CarbonImmutable::createFromFormat('Y-m-d', $value)->isPast(); // fine
@@ -689,7 +689,7 @@ includes:
     - vendor/hihaho/phpstan-rules/presets/artisan-pending-command.neon
 ```
 
-It reports `withoutMockingConsoleOutput()`, Pest's helper of the same name, and any use of `$mockConsoleOutput`, as `hihaho.disallowed.consoleOutputMocking`. A test class that declares `$mockConsoleOutput = false` keeps `PendingCommand|int` for its own `$this->artisan()` calls. A local stub that narrows `InteractsWithConsole::artisan()` becomes redundant; the two do not conflict.
+It reports `withoutMockingConsoleOutput()`, Pest's helper of the same name, and any use of `$mockConsoleOutput`, as `hihaho.disallowed.consoleOutputMocking`. A test class that declares `$mockConsoleOutput = false` keeps `PendingCommand|int` for its own `$this->artisan()` calls. `LazilyRefreshDatabase` turns mocking off while it migrates, so `artisan()` in its `beforeRefreshingDatabase()` and `afterRefreshingDatabase()` hooks returns the exit code. A local stub that narrows `InteractsWithConsole::artisan()` becomes redundant; the two do not conflict.
 
 ### Facade spy assertions (opt-in)
 
@@ -720,7 +720,7 @@ Mockery 1.6.13 and later declare what these methods return. Earlier releases dec
 
 ### Mocks of final classes (opt-in)
 
-[dg/bypass-finals](https://github.com/dg/bypass-finals) lets a test double a final class, but PHPStan still treats `FinalService&MockInterface` as impossible: it types the double as `never`, which silences every call on it, and reports `method.unresolvableReturnType` where the double is made. This preset types the double as `FinalService&MockInterface` (or `&MockObject`, `&Stub` for PHPUnit), so the calls on it are checked again:
+[dg/bypass-finals](https://github.com/dg/bypass-finals) lets a test double a final class, but PHPStan still treats `FinalService&MockInterface` as impossible: it types the double as `never`, which silences every call on it, and reports `method.unresolvableReturnType` where the double is made. Without phpstan/phpstan-mockery, `Mockery::mock()` gives a bare `MockInterface` instead, which drops the class. This preset types the double as `FinalService&MockInterface` (or `&MockObject`, `&Stub` for PHPUnit), so the calls on it are checked again:
 
 ```neon
 includes:

@@ -9,16 +9,11 @@ use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
- * The fixture of {@see CarbonStrictModePresetTestCase} without the preset: the preset is
- * opt-in, so every call is still nullable.
- *
  * @extends RuleTestCase<CallMethodsRule>
  */
 abstract class CarbonWithoutPresetTestCase extends RuleTestCase
 {
     /**
-     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
-     *
      * @return list<string>
      */
     abstract protected static function laravelExtensionConfigFiles(): array;

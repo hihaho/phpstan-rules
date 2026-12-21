@@ -13,9 +13,7 @@ use PHPStan\Type\Type;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Types a test case's double of a final class, from Laravel's `mock()`, `partialMock()` and
- * `spy()` or PHPUnit's `createStub()` family, as the class and the double's interface instead of
- * `never`. Loaded by the opt-in preset `presets/final-class-mocks.neon`.
+ * Loaded by the opt-in preset `presets/final-class-mocks.neon`.
  *
  * Hooks `PHPUnit\Framework\TestCase` for both instance and static calls: PHPUnit 12 declares
  * `createStub()` static, and Orchestra Testbench's test case uses Laravel's container trait

@@ -23,7 +23,8 @@ final class ImplicitRouteBindingTarget
         assertType('Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\routing\implicit\Apple|Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\routing\implicit\Banana', $request->route('item'));
 
         // The skip/fail-safe cases (closure action, non-model hint, unknown parameter) assert the
-        // default route() type, whose larastan formatting varies by version — covered in the
-        // Laravel-only ImplicitRouteBindingStaticTarget instead, with a stable type string.
+        // default route() type, which larastan and calebdw/phpstan-laravel return as a benevolent
+        // union — covered in the Laravel-only ImplicitRouteBindingStaticTarget instead, with a
+        // stable type string.
     }
 }

@@ -20,5 +20,8 @@ final class LogSpyAssertions
 
         Log::shouldHaveRecieved('info');
         Log::shouldHaveReceived('info')->onse();
+        PlainService::shouldHaveReceived('info');
     }
 }
+
+final class PlainService {}

@@ -13,8 +13,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 abstract class ImplicitRouteBindingPrecedenceTestCase extends TypeInferenceTestCase
 {
     /**
-     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
-     *
      * @return list<string>
      */
     abstract protected static function laravelExtensionConfigFiles(): array;

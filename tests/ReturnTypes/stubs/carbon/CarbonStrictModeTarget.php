@@ -11,13 +11,8 @@ use function PHPStan\Testing\assertType;
 
 final class CarbonStrictModeTarget
 {
-    /**
-     * @param class-string<CarbonImmutable> $immutableClass
-     * @param class-string<CarbonInterface> $interfaceClass
-     */
-    public function exercise(string $value, string $immutableClass, string $interfaceClass, CarbonImmutable $date): void
+    public function everyCoveredMethodLosesNull(string $value): void
     {
-        // Every covered method loses its null on both Carbon classes.
         assertType('Carbon\CarbonImmutable', CarbonImmutable::create(2024, 2, 29));
         assertType('Carbon\Carbon', Carbon::create(2024, 2, 29));
         assertType('Carbon\CarbonImmutable', CarbonImmutable::createSafe(2024, 2, 29));
@@ -27,18 +22,30 @@ final class CarbonStrictModeTarget
         assertType('Carbon\CarbonImmutable', CarbonImmutable::createFromIsoFormat('YYYY-MM-DD', $value));
         assertType('Carbon\CarbonImmutable', CarbonImmutable::createFromLocaleFormat('d F Y', 'nl', $value));
         assertType('Carbon\CarbonImmutable', CarbonImmutable::createFromLocaleIsoFormat('D MMMM YYYY', 'nl', $value));
+    }
 
-        // A subclass that inherits Carbon's implementation keeps its own name.
+    public function inheritingSubclassKeepsItsName(string $value): void
+    {
         assertType('Illuminate\Support\Carbon', IlluminateCarbon::createFromFormat('Y-m-d', $value));
         assertType('Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\carbon\AppDate', AppDate::createFromFormat('Y-m-d', $value));
+    }
 
-        // make() returns null for an empty string in strict mode too.
+    public function makeStaysNullable(string $value): void
+    {
         assertType('Carbon\CarbonImmutable|null', CarbonImmutable::make($value));
+    }
 
-        // A subclass that overrides the method is not Carbon's implementation.
+    public function overridingSubclassStaysNullable(string $value): void
+    {
         assertType('Hihaho\PhpstanRules\Tests\ReturnTypes\stubs\carbon\NullableDate|null', NullableDate::createFromFormat('Y-m-d', $value));
+    }
 
-        // A call on an expression keeps its declared type: a subclass may be what runs.
+    /**
+     * @param class-string<CarbonImmutable> $immutableClass
+     * @param class-string<CarbonInterface> $interfaceClass
+     */
+    public function callOnAnExpressionStaysNullable(string $value, string $immutableClass, string $interfaceClass, CarbonImmutable $date): void
+    {
         assertType('Carbon\CarbonImmutable|null', $immutableClass::createFromFormat('Y-m-d', $value));
         assertType('Carbon\CarbonImmutable|null', $date::createFromFormat('Y-m-d', $value));
         assertType('Carbon\CarbonInterface|null', $interfaceClass::createFromFormat('Y-m-d', $value));

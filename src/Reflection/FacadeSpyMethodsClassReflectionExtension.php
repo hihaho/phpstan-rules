@@ -12,21 +12,13 @@ use PHPStan\Reflection\MethodsClassReflectionExtension;
 use PHPStan\Reflection\ReflectionProvider;
 
 /**
- * Declares Mockery's `shouldHaveReceived()` and `shouldNotHaveReceived()` as static methods of
- * every facade, so a test can assert on a spied facade (`Log::shouldHaveReceived('info')`) without
- * `staticMethod.notFound`.
- *
- * `Facade::spy()` swaps the facade's root for a Mockery spy and forwards the static call to it, so
- * each method takes the signature and return type `MockInterface` declares, a stub from
- * phpstan/phpstan-mockery included. The opt-in preset `presets/facade-spy.neon` loads this
- * extension with {@see FacadeSpyOutsideTestsRule}, which reports the methods outside tests.
+ * `Facade::spy()` swaps the facade's root for a Mockery spy and `__callStatic()` forwards to it, so
+ * each method takes `MockInterface`'s signature. Load it only with {@see FacadeSpyOutsideTestsRule},
+ * as `presets/facade-spy.neon` does.
  */
 final readonly class FacadeSpyMethodsClassReflectionExtension implements MethodsClassReflectionExtension
 {
-    /**
-     * Lower-cased, as PHP matches method names case-insensitively.
-     */
-    public const array METHODS = ['shouldhavereceived', 'shouldnothavereceived'];
+    public const array LOWER_CASED_METHODS = ['shouldhavereceived', 'shouldnothavereceived'];
 
     public function __construct(
         private ReflectionProvider $reflectionProvider,
@@ -35,7 +27,7 @@ final readonly class FacadeSpyMethodsClassReflectionExtension implements Methods
     #[Override]
     public function hasMethod(ClassReflection $classReflection, string $methodName): bool
     {
-        return in_array(strtolower($methodName), self::METHODS, true)
+        return in_array(strtolower($methodName), self::LOWER_CASED_METHODS, true)
             && $classReflection->is(Facade::class)
             && $this->reflectionProvider->hasClass(MockInterface::class);
     }

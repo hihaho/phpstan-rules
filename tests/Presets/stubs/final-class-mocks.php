@@ -29,6 +29,7 @@ abstract class InvoicerDoublesTest extends TestCase
 
         $this->mock(Invoicer::class)->shouldRecieve('send');
         $this->createStub(Invoicer::class)->send('first');
+        $this->createPartialMock(Invoicer::class, ['send'], 'extra');
     }
 
     private function sendFirst(Invoicer $invoicer): bool

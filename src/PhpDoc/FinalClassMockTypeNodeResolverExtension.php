@@ -8,13 +8,12 @@ use PHPStan\Analyser\NameScope;
 use PHPStan\PhpDoc\TypeNodeResolver;
 use PHPStan\PhpDoc\TypeNodeResolverAwareExtension;
 use PHPStan\PhpDoc\TypeNodeResolverExtension;
+use PHPStan\PhpDocParser\Ast\Type\IdentifierTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\IntersectionTypeNode;
 use PHPStan\PhpDocParser\Ast\Type\TypeNode;
 use PHPStan\Type\Type;
 
 /**
- * Resolves a PHPDoc intersection of a final class and a double's interface, such as
- * `@var FinalService&MockInterface $mock`, to that intersection instead of an unresolvable type.
  * Loaded by the opt-in preset `presets/final-class-mocks.neon`.
  */
 final class FinalClassMockTypeNodeResolverExtension implements TypeNodeResolverAwareExtension, TypeNodeResolverExtension
@@ -34,10 +33,21 @@ final class FinalClassMockTypeNodeResolverExtension implements TypeNodeResolverA
     #[Override]
     public function resolve(TypeNode $typeNode, NameScope $nameScope): ?Type
     {
-        if (! $typeNode instanceof IntersectionTypeNode) {
+        if (! $typeNode instanceof IntersectionTypeNode || ! $this->namesDoubleInterface($typeNode, $nameScope)) {
             return null;
         }
 
         return $this->typer->intersect($this->typeNodeResolver->resolveMultiple($typeNode->types, $nameScope));
+    }
+
+    /**
+     * Checked before the members are resolved, as PHPStan resolves them again whenever this returns null.
+     */
+    private function namesDoubleInterface(IntersectionTypeNode $typeNode, NameScope $nameScope): bool
+    {
+        return array_any(
+            $typeNode->types,
+            fn (TypeNode $member): bool => $member instanceof IdentifierTypeNode && $this->typer->isDoubleInterface($nameScope->resolveStringName($member->name)),
+        );
     }
 }

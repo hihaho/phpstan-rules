@@ -2,5 +2,4 @@ includes:
     - ../../extension.neon
 
 parameters:
-    # Level 8 behaviour: a method call on a nullable type is reported.
     checkNullables: true

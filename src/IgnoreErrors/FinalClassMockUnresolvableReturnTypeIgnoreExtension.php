@@ -18,9 +18,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Drops the "contains unresolvable type" error on a test case's double of a final class.
  * PHPStan checks the return type the method declares, `never` for a final class, not the type
- * {@see FinalClassTestCaseMockReturnTypeExtension} gives the
- * call, so the error stays after the call is typed. Loaded by the opt-in preset
- * `presets/final-class-mocks.neon`.
+ * {@see FinalClassTestCaseMockReturnTypeExtension} gives the call, so the error stays after the
+ * call is typed. Loaded by the opt-in preset `presets/final-class-mocks.neon`.
  */
 final readonly class FinalClassMockUnresolvableReturnTypeIgnoreExtension implements IgnoreErrorExtension
 {

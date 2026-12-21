@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use function PHPStan\Testing\assertType;
 
 /**
- * The same implicit-binding resolution without larastan, so the skip cases assert a stable default
- * route() type string (larastan's benevolent-union formatting varies by version).
+ * The same implicit-binding resolution without a Laravel extension, so the skip cases assert a
+ * stable default route() type string (larastan and calebdw/phpstan-laravel return a benevolent union).
  */
 final class ImplicitRouteBindingStaticTarget
 {

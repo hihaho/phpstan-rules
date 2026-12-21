@@ -30,8 +30,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 abstract class DisallowedCallPresetsTestCase extends RuleTestCase
 {
     /**
-     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
-     *
      * @return list<string>
      */
     abstract protected static function laravelExtensionConfigFiles(): array;
@@ -97,9 +95,6 @@ abstract class DisallowedCallPresetsTestCase extends RuleTestCase
         $this->analyse([__DIR__ . '/stubs/Jobs/FileResponseJob.php'], []);
     }
 
-    /**
-     * How spaze names a `Storage::` facade call in its message.
-     */
     protected static function storageFacadeCall(string $method): string
     {
         return Storage::class . "::{$method}()";

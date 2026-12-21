@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * Implicit route-model binding resolution without a Laravel extension — the skip cases assert the
  * plain route() type, which {@see ImplicitRouteBindingReturnTypeExtensionTestCase} can't: larastan and
- * calebdw/phpstan-laravel both widen it.
+ * calebdw/phpstan-laravel both return it as a benevolent union.
  */
 final class ImplicitRouteBindingStaticTest extends TypeInferenceTestCase
 {

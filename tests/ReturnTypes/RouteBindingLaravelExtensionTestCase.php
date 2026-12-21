@@ -7,14 +7,13 @@ use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * The bound cases of {@see RouteBindingReturnTypeExtensionTest} under a Laravel extension. Its
- * fallback cases assert the plain route() type, which larastan and calebdw/phpstan-laravel widen.
+ * Some bound cases of {@see RouteBindingReturnTypeExtensionTest} under a Laravel extension. Its
+ * fallback cases assert the plain route() type, which larastan and calebdw/phpstan-laravel return
+ * as a benevolent union.
  */
 abstract class RouteBindingLaravelExtensionTestCase extends TypeInferenceTestCase
 {
     /**
-     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
-     *
      * @return list<string>
      */
     abstract protected static function laravelExtensionConfigFiles(): array;

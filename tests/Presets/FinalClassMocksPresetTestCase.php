@@ -11,19 +11,14 @@ use PHPStan\Rules\Methods\CallStaticMethodsRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
 
 /**
- * The final-class-mocks preset as a consumer includes it, checked through PHPStan's own
- * method-call rules: doubles of a final class are checked like any other object, and the
- * "contains unresolvable type" errors on creating them are gone.
- *
  * @extends RuleTestCase<DelegatingRule>
  */
 abstract class FinalClassMocksPresetTestCase extends RuleTestCase
 {
     /**
-     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
-     *
      * @return list<string>
      */
     abstract protected static function laravelExtensionConfigFiles(): array;
@@ -50,16 +45,17 @@ abstract class FinalClassMocksPresetTestCase extends RuleTestCase
     {
         return [
             ...static::laravelExtensionConfigFiles(),
-            __DIR__ . '/final-class-mocks.neon',
+            __DIR__ . '/../../presets/final-class-mocks.neon',
         ];
     }
 
     #[Test]
-    public function checks_doubles_of_a_final_class(): void
+    public function checks_doubles_of_a_final_class_without_unresolvable_type_errors(): void
     {
         $this->analyse([__DIR__ . '/stubs/final-class-mocks.php'], [
             ['Call to an undefined method App\Presets\FinalClassMocks\Invoicer&' . MockInterface::class . '::shouldRecieve().', 30],
             ['Parameter #1 $invoiceId of method ' . Invoicer::class . '::send() expects int, string given.', 31],
+            ['Method ' . TestCase::class . '::createPartialMock() invoked with 3 parameters, 2 required.', 32],
         ]);
     }
 }

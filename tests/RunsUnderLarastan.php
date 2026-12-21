@@ -3,9 +3,8 @@
 namespace Hihaho\PhpstanRules\Tests;
 
 /**
- * Runs a type-extension or preset test under larastan. Consumers run larastan or
- * calebdw/phpstan-laravel, and both change the types these tests assert, so such a test case
- * has a final class per extension.
+ * Consumers run larastan or calebdw/phpstan-laravel, and both change what these tests assert, so a
+ * test case gets a final class per extension.
  */
 trait RunsUnderLarastan
 {

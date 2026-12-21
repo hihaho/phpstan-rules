@@ -28,10 +28,21 @@ final class FacadeSpyOutsideTestsRuleTest extends RuleTestCase
 
     private string $workingDirectory = __DIR__;
 
+    private ?string $copiedAppFile = null;
+
     #[Override]
     protected function getRule(): Rule
     {
         return new FacadeSpyOutsideTestsRule($this->testPaths, $this->workingDirectory);
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->copiedAppFile !== null) {
+            unlink($this->copiedAppFile);
+            rmdir(dirname($this->copiedAppFile));
+        }
+        parent::tearDown();
     }
 
     #[Test]
@@ -39,11 +50,7 @@ final class FacadeSpyOutsideTestsRuleTest extends RuleTestCase
     {
         $this->testPaths = ['*/Testing/stubs/tests/*'];
 
-        $this->analyse([self::APP_FILE, self::TEST_FILE], [
-            ['Call to Mockery spy method ' . Log::class . '::shouldHaveReceived() ' . self::OUTSIDE_TESTS . '.', 14],
-            ['Call to Mockery spy method ' . Cache::class . '::ShouldNotHaveReceived() ' . self::OUTSIDE_TESTS . '.', 15],
-            ['Call to Mockery spy method ' . Log::class . '::shouldHaveReceived() ' . self::OUTSIDE_TESTS . '.', 18],
-        ]);
+        $this->analyse([self::APP_FILE, self::TEST_FILE], $this->appFileErrors());
     }
 
     #[Test]
@@ -52,12 +59,35 @@ final class FacadeSpyOutsideTestsRuleTest extends RuleTestCase
         $this->testPaths = ['tests/*'];
         $this->workingDirectory = __DIR__ . '/stubs';
 
-        $this->analyse([self::TEST_FILE], []);
+        $this->analyse([self::APP_FILE, self::TEST_FILE], $this->appFileErrors());
     }
 
     #[Test]
     public function treats_any_file_under_a_tests_directory_as_a_test_by_default(): void
     {
         $this->analyse([self::APP_FILE, self::TEST_FILE], []);
+    }
+
+    #[Test]
+    public function reports_a_file_outside_any_tests_directory_by_default(): void
+    {
+        $directory = sys_get_temp_dir() . '/facade-spy-' . bin2hex(random_bytes(4));
+        mkdir($directory);
+        $this->copiedAppFile = "{$directory}/FacadeSpyInApp.php";
+        copy(self::APP_FILE, $this->copiedAppFile);
+
+        $this->analyse([$this->copiedAppFile], $this->appFileErrors());
+    }
+
+    /**
+     * @return list<array{string, int}>
+     */
+    private function appFileErrors(): array
+    {
+        return [
+            ['Call to Mockery spy method ' . Log::class . '::shouldHaveReceived() ' . self::OUTSIDE_TESTS . '.', 14],
+            ['Call to Mockery spy method ' . Cache::class . '::ShouldNotHaveReceived() ' . self::OUTSIDE_TESTS . '.', 15],
+            ['Call to Mockery spy method ' . Log::class . '::shouldHaveReceived() ' . self::OUTSIDE_TESTS . '.', 18],
+        ];
     }
 }

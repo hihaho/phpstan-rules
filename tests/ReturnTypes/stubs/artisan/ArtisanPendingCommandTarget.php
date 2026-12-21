@@ -29,9 +29,6 @@ abstract class ArtisanTestbenchTest extends TestbenchTestCase
     }
 }
 
-/**
- * A test class that turns console mocking off in its declaration keeps Laravel's type.
- */
 abstract class ArtisanUnmockedTest extends TestCase
 {
     /**
@@ -45,9 +42,19 @@ abstract class ArtisanUnmockedTest extends TestCase
     }
 }
 
-/**
- * An override that returns the exit code keeps its own type.
- */
+abstract class ArtisanUnknownDefaultTest extends TestCase
+{
+    /**
+     * @var bool
+     */
+    public $mockConsoleOutput = UNDEFINED_MOCK_CONSOLE_OUTPUT;
+
+    public function exercise(): void
+    {
+        assertType('Illuminate\Testing\PendingCommand|int', $this->artisan('inspire'));
+    }
+}
+
 abstract class ArtisanExitCodeTest extends TestCase
 {
     /**

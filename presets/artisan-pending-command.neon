@@ -5,20 +5,24 @@
 # Laravel returns the exit code once a test turns console mocking off, so this preset also bans
 # the switches that do that at runtime: withoutMockingConsoleOutput(), Pest's helper of the same
 # name and any use of $mockConsoleOutput. A test class that declares $mockConsoleOutput = false
-# keeps the declared type for its own $this->artisan() calls.
+# keeps the declared type for its own $this->artisan() calls. Laravel's LazilyRefreshDatabase
+# turns mocking off while it migrates, so artisan() in its before- and afterRefreshingDatabase()
+# hooks returns the exit code despite this type.
 
 services:
     -
         class: Hihaho\PhpstanRules\ReturnTypes\ArtisanPendingCommandReturnTypeExtension
         tags:
             - phpstan.broker.dynamicMethodReturnTypeExtension
-    -
-        class: Hihaho\PhpstanRules\ReturnTypes\PestArtisanPendingCommandReturnTypeExtension
-        tags:
             - phpstan.broker.dynamicFunctionReturnTypeExtension
 
 parameters:
     disallowedMethodCalls:
+        -
+            method: 'Illuminate\Foundation\Testing\Concerns\InteractsWithConsole::withoutMockingConsoleOutput()'
+            message: 'artisan() would then return an int, not the PendingCommand the artisan-pending-command preset types it as'
+            errorIdentifier: 'hihaho.disallowed.consoleOutputMocking'
+    disallowedStaticCalls:
         -
             method: 'Illuminate\Foundation\Testing\Concerns\InteractsWithConsole::withoutMockingConsoleOutput()'
             message: 'artisan() would then return an int, not the PendingCommand the artisan-pending-command preset types it as'

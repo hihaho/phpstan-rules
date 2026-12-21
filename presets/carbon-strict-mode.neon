@@ -5,7 +5,8 @@
 # value throws instead. Include this preset only when both hold:
 #
 #   - strict mode stays on globally: no useStrictMode(false), no strictMode => false on the default factory
-#   - no Carbon subclass sets $createFromFormatFunction, which createFromFormat() calls first
+#   - no Carbon subclass sets $createFromFormatFunction, which createFromFormat() calls first, or
+#     overrides a method these call, such as rawCreateFromFormat() or isStrictModeEnabled()
 #
 # make() stays nullable: it returns null for a string that does not look like a date.
 

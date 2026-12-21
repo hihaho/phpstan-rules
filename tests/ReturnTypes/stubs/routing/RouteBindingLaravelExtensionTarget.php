@@ -19,8 +19,6 @@ final class RouteBindingLaravelExtensionTarget
         assertType(Video::class, $request->route('video'));
         assertType(Locale::class, $request->route('locale'));
         assertType(Subtitle::class, $request->route('subtitle'));
-
-        // Inherited boot() binding, resolved under both extensions too.
         assertType(Locale::class, $request->route('inherited'));
     }
 }

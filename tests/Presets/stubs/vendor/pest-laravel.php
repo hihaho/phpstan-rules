@@ -6,8 +6,6 @@ use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Testing\PendingCommand;
 
 /**
- * Minimal stand-in for pestphp/pest-plugin-laravel's console helpers.
- *
  * @param  array<string, mixed>  $parameters
  * @return PendingCommand|int
  */

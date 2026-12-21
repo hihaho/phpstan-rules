@@ -13,6 +13,7 @@ abstract class ConsoleMockingTest extends TestCase
         $this->withoutMockingConsoleOutput();
         $this->mockConsoleOutput = false;
         withoutMockingConsoleOutput();
+        parent::withoutMockingConsoleOutput();
     }
 
     public function test_asserts_on_the_pending_command(): void

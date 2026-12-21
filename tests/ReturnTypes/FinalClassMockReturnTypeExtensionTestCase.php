@@ -9,8 +9,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 abstract class FinalClassMockReturnTypeExtensionTestCase extends TypeInferenceTestCase
 {
     /**
-     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
-     *
      * @return list<string>
      */
     abstract protected static function laravelExtensionConfigFiles(): array;
@@ -37,7 +35,7 @@ abstract class FinalClassMockReturnTypeExtensionTestCase extends TypeInferenceTe
     {
         return [
             ...static::laravelExtensionConfigFiles(),
-            __DIR__ . '/final-class-mocks-config.neon',
+            __DIR__ . '/../../presets/final-class-mocks.neon',
         ];
     }
 }

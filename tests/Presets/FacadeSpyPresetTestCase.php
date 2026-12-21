@@ -12,12 +12,9 @@ use PHPStan\Rules\Methods\CallStaticMethodsRule;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Presets\FacadeSpy\PlainService;
 
 /**
- * The facade-spy preset as a consumer includes it, checked through PHPStan's own method-call
- * rules: spy assertions on a facade pass in a test, a misspelled spy method or expectation is
- * still reported, and a spy method outside the test paths is reported by the preset's rule.
- *
  * @extends RuleTestCase<DelegatingRule>
  */
 abstract class FacadeSpyPresetTestCase extends RuleTestCase
@@ -25,8 +22,6 @@ abstract class FacadeSpyPresetTestCase extends RuleTestCase
     private const string OUTSIDE_TESTS = 'outside the test paths: a facade has it only after a test spies the facade';
 
     /**
-     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
-     *
      * @return list<string>
      */
     abstract protected static function laravelExtensionConfigFiles(): array;
@@ -64,6 +59,7 @@ abstract class FacadeSpyPresetTestCase extends RuleTestCase
         $this->analyse([__DIR__ . '/stubs/facade-spy/tests/LogSpyAssertions.php'], [
             ['Call to an undefined static method ' . Log::class . '::shouldHaveRecieved().', 21],
             ['Call to an undefined method ' . VerificationDirector::class . '::onse().', 22],
+            ['Call to an undefined static method ' . PlainService::class . '::shouldHaveReceived().', 23],
         ]);
     }
 

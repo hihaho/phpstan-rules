@@ -6,14 +6,9 @@ use Override;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-/**
- * Implicit (controller type-hint) route-model binding resolution.
- */
 abstract class ImplicitRouteBindingReturnTypeExtensionTestCase extends TypeInferenceTestCase
 {
     /**
-     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
-     *
      * @return list<string>
      */
     abstract protected static function laravelExtensionConfigFiles(): array;
