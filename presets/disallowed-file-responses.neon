@@ -32,9 +32,12 @@ parameters:
             allowExceptIn: %fileResponsePaths%
     disallowedStaticCalls:
         -
+            # larastan, and calebdw/phpstan-laravel before 1.6, resolve Storage:: calls to the adapter's methods.
             method:
                 - 'Illuminate\Support\Facades\Storage::download()'
                 - 'Illuminate\Support\Facades\Storage::response()'
+                - 'Illuminate\Filesystem\FilesystemAdapter::download()'
+                - 'Illuminate\Filesystem\FilesystemAdapter::response()'
                 - 'Maatwebsite\Excel\Facades\Excel::download()'
             message: 'the response body is capped; store the file and redirect to a temporary signed URL'
             errorIdentifier: 'hihaho.disallowed.fileResponse'

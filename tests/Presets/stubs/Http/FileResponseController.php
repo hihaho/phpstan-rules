@@ -25,6 +25,7 @@ final class FileResponseController
         $disk->download('report.csv');
         $disk->response('report.csv');
         Storage::download('report.csv');
+        Storage::response('report.csv');
         $excel->download($export, 'users.xlsx');
         $export->download('users.xlsx');
         new StreamedResponse(static function (): void {});

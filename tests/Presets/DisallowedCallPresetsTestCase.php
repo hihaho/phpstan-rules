@@ -82,11 +82,12 @@ abstract class DisallowedCallPresetsTestCase extends RuleTestCase
             [$this->fileResponse(ResponseFactory::class . '::file()'), 24],
             [$this->fileResponse(FilesystemAdapter::class . '::download()'), 25],
             [$this->fileResponse(FilesystemAdapter::class . '::response()'), 26],
-            [$this->fileResponse(Storage::class . '::download()'), 27],
-            [$this->fileResponse(Excel::class . '::download()'), 28],
-            [$this->fileResponse(Exportable::class . '::download() (as ' . UsersExport::class . '::download())'), 29],
-            [$this->fileResponse(StreamedResponse::class . '::__construct()'), 30],
-            [$this->fileResponse(BinaryFileResponse::class . '::__construct()'), 31],
+            [$this->fileResponse(static::storageFacadeCall('download')), 27],
+            [$this->fileResponse(static::storageFacadeCall('response')), 28],
+            [$this->fileResponse(Excel::class . '::download()'), 29],
+            [$this->fileResponse(Exportable::class . '::download() (as ' . UsersExport::class . '::download())'), 30],
+            [$this->fileResponse(StreamedResponse::class . '::__construct()'), 31],
+            [$this->fileResponse(BinaryFileResponse::class . '::__construct()'), 32],
         ]);
     }
 
@@ -94,6 +95,14 @@ abstract class DisallowedCallPresetsTestCase extends RuleTestCase
     public function file_response_preset_ignores_code_outside_the_configured_paths(): void
     {
         $this->analyse([__DIR__ . '/stubs/Jobs/FileResponseJob.php'], []);
+    }
+
+    /**
+     * How spaze names a `Storage::` facade call in its message.
+     */
+    protected static function storageFacadeCall(string $method): string
+    {
+        return Storage::class . "::{$method}()";
     }
 
     private function fileResponse(string $call): string
