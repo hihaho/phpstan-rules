@@ -2,6 +2,30 @@
 
 All notable changes to `hihaho/phpstan-rules` will be documented in this file.
 
+## v4.2.0 - 2026-12-21
+
+<!-- verified-sha: b4aab1008d4b9fa33008eb49d57959201a34809d -->
+
+### Added
+
+- Added `presets/carbon-strict-mode.neon` (opt-in): Carbon's `create()`, `createFromFormat()` and related create methods are typed as never null.
+  Include it only when strict mode stays on and no Carbon subclass sets `$createFromFormatFunction` or overrides `rawCreateFromFormat()` or `isStrictModeEnabled()`.
+- Added `presets/artisan-pending-command.neon` (opt-in): a test's `artisan()` is typed as `PendingCommand`, and turning console mocking off is banned.
+  Requires spaze/phpstan-disallowed-calls 4.9 or later.
+- Added `presets/facade-spy.neon` (opt-in): spy assertions such as `Log::shouldHaveReceived()` pass in tests and are reported elsewhere.
+- Added `presets/final-class-mocks.neon` (opt-in): doubles of final classes are typed as `FinalService&MockInterface` instead of `never`.
+  Include it only when dg/bypass-finals removes the `final` keyword in your test run.
+
+### Fixed
+
+- Fixed the `disallowed-file-responses` preset missing `Storage::download()` and `Storage::response()` under larastan and calebdw/phpstan-laravel before 1.6.
+
+### Internal
+
+- Tested the type extensions and presets under larastan and calebdw/phpstan-laravel.
+
+**Full changelog**: https://github.com/hihaho/phpstan-rules/compare/v4.1.1...v4.2.0
+
 ## v4.1.1 - 2026-12-08
 
 <!-- verified-sha: b58bf3d9c32ab3ecc59969cef3e541b5355eb7d3 -->
