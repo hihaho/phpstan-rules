@@ -2,6 +2,25 @@
 
 All notable changes to `hihaho/phpstan-rules` will be documented in this file.
 
+## v4.3.0 - 2026-12-21
+
+<!-- verified-sha: ff9ac3e38b95cf2bd8d84b555d2613503501e5b1 -->
+
+### Added
+
+- The `carbon-strict-mode` preset now reports a `useStrictMode()` call with any argument other than `true`, as `hihaho.carbon.strictModeOff`.
+  It covers calls on a Carbon class, the `Date` facade and Laravel's `DateFactory`. With strict mode off, Carbon's create methods return null again, while the preset types them as never null.
+
+### Changed
+
+- Moved the documentation of each rule, preset and type extension from the README to pages under [`docs/`](https://github.com/hihaho/phpstan-rules/tree/main/docs). The README lists them in tables that link to those pages.
+
+### Internal
+
+- Tested the new check without a Laravel extension, under larastan and under calebdw/phpstan-laravel.
+
+**Full changelog**: https://github.com/hihaho/phpstan-rules/compare/v4.2.0...v4.3.0
+
 ## v4.2.0 - 2026-12-21
 
 <!-- verified-sha: b4aab1008d4b9fa33008eb49d57959201a34809d -->
