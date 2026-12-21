@@ -24,6 +24,7 @@
             "tests/Rules/Html/stubs/",
             "tests/ParameterClosureTypes/stubs/",
             "tests/Rules/Testing/stubs/",
+      "tests/Rules/Carbon/stubs/",
             "tests/ReturnTypes/stubs/routing/",
             "tests/ReturnTypes/stubs/routing/implicit/",
             "tests/ReturnTypes/stubs/artisan/",

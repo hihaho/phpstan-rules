@@ -18,6 +18,8 @@ PHPStan cannot check what makes this safe, so include the preset only when both 
 - strict mode stays on globally: nothing calls `useStrictMode(false)` (on Carbon, CarbonImmutable or the `Date` facade) or sets `strictMode => false` on Carbon's default factory. A separate `new Factory(['strictMode' => false])` is fine, because calls through it are not narrowed.
 - no Carbon subclass sets `$createFromFormatFunction`, which `createFromFormat()` calls first, or overrides a method these call, such as `rawCreateFromFormat()` or `isStrictModeEnabled()`
 
+The preset checks the first condition for `useStrictMode()`: a call on a Carbon class, the `Date` facade or Laravel's `DateFactory` with any argument other than `true` is reported as `hihaho.carbon.strictModeOff`. It does not check the factory settings or the second condition.
+
 ```php
 CarbonImmutable::createFromFormat('Y-m-d', $value)->isPast(); // fine
 CarbonImmutable::make($value)->isPast();                     // still reported: make('') returns null

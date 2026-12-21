@@ -9,9 +9,17 @@
 #     overrides a method these call, such as rawCreateFromFormat() or isStrictModeEnabled()
 #
 # make() stays nullable: it returns null for a string that does not look like a date.
+#
+# The preset also reports a useStrictMode() call that can turn strict mode off, as
+# hihaho.carbon.strictModeOff: any argument other than true, on a Carbon class, the Date facade or
+# Laravel's DateFactory.
 
 services:
     -
         class: Hihaho\PhpstanRules\ReturnTypes\CarbonStrictModeReturnTypeExtension
         tags:
             - phpstan.broker.dynamicStaticMethodReturnTypeExtension
+    -
+        class: Hihaho\PhpstanRules\Rules\Carbon\CarbonStrictModeOffRule
+        tags:
+            - phpstan.rules.rule

@@ -35,6 +35,7 @@ return RectorConfig::configure()
         __DIR__ . '/tests/Rules/Html/stubs',
         __DIR__ . '/tests/Rules/Database/stubs',
         __DIR__ . '/tests/Rules/Testing/stubs',
+        __DIR__ . '/tests/Rules/Carbon/stubs',
         __DIR__ . '/tests/ReturnTypes/stubs',
         __DIR__ . '/tests/ParameterClosureTypes/stubs',
         AddArrowFunctionReturnTypeRector::class,

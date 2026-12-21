@@ -66,6 +66,7 @@
         "tests/Rules/Exceptions/stubs",
         "tests/Rules/Html/stubs",
         "tests/Rules/Database/stubs",
-        "tests/Rules/Testing/stubs"
+        "tests/Rules/Testing/stubs",
+        "tests/Rules/Carbon/stubs"
     ]
 }
