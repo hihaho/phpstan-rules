@@ -1,0 +1,16 @@
+# Types Carbon's create(), createSafe(), createFromFormat(), rawCreateFromFormat(),
+# createFromIsoFormat(), createFromLocaleFormat() and createFromLocaleIsoFormat() as never null.
+#
+# They return null only when Carbon's strict mode is off; in strict mode, the default, an invalid
+# value throws instead. Include this preset only when both hold:
+#
+#   - strict mode stays on globally: no useStrictMode(false), no strictMode => false on the default factory
+#   - no Carbon subclass sets $createFromFormatFunction, which createFromFormat() calls first
+#
+# make() stays nullable: it returns null for a string that does not look like a date.
+
+services:
+    -
+        class: Hihaho\PhpstanRules\ReturnTypes\CarbonStrictModeReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension

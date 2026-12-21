@@ -1,0 +1,3 @@
+includes:
+    - carbon-without-preset.neon
+    - ../../presets/carbon-strict-mode.neon

@@ -655,6 +655,29 @@ Nested relations (`'posts.comments'`) resolve to the last model, and a custom bu
 
 > **Use `void` closures.** `Builder<TModel>` is invariant, so a closure that *returns* the narrowed builder (`fn ($q) => $q->where(...)`) reports `return.type: should return Builder<Model> but returns Builder<RelatedModel>`. The return value is ignored at runtime anyway.
 
+### Carbon strict-mode typing (opt-in)
+
+`CarbonStrictModeReturnTypeExtension` removes `null` from the return type of Carbon's `create()`, `createSafe()`, `createFromFormat()`, `rawCreateFromFormat()`, `createFromIsoFormat()`, `createFromLocaleFormat()` and `createFromLocaleIsoFormat()`. They return null only when strict mode is off. In strict mode, Carbon's default, an invalid value throws an exception instead. The extension is not loaded with the others; include the preset:
+
+```neon
+includes:
+    - vendor/hihaho/phpstan-rules/presets/carbon-strict-mode.neon
+```
+
+PHPStan cannot check what makes this safe, so include the preset only when both hold:
+
+- strict mode stays on globally: nothing calls `useStrictMode(false)` (on Carbon, CarbonImmutable or the `Date` facade) or sets `strictMode => false` on Carbon's default factory. A separate `new Factory(['strictMode' => false])` is fine, because calls through it are not narrowed.
+- no Carbon subclass sets `$createFromFormatFunction`, which `createFromFormat()` calls first
+
+```php
+CarbonImmutable::createFromFormat('Y-m-d', $value)->isPast(); // fine
+CarbonImmutable::make($value)->isPast();                     // still reported: make('') returns null
+```
+
+`make()` keeps its nullable type, and so do calls on an expression (`$class::create()`), methods a subclass overrides, and `Date::` facade calls.
+
+> **Expect a one-time cleanup.** A `?? throw`, `?->` or `=== null` check after a narrowed call is reported as unneeded (`nullCoalesce.expr`, `nullsafe.neverNull`, `identical.alwaysFalse`). With `treatPhpDocTypesAsCertain: false` these checks pass, because the native return type stays nullable. A closure or method that returns `?CarbonImmutable` only because of such a call gets `return.unusedType` either way.
+
 ## Testing
 
 ```bash

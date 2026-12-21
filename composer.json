@@ -70,7 +70,7 @@
         "tomasvotruba/type-coverage": "^2.3"
     },
     "suggest": {
-        "spaze/phpstan-disallowed-calls": "Required by the opt-in presets in presets/ (^4.4)"
+        "spaze/phpstan-disallowed-calls": "Required by the disallowed-* presets in presets/ (^4.4)"
     },
     "scripts": {
         "fix-cs": "vendor/bin/pint",
