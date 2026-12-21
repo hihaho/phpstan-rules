@@ -6,6 +6,7 @@
 *.php diff=php
 
 /CONTRIBUTING.md    export-ignore
+/docs               export-ignore
 
 # >>> package-boost (managed) >>>
 .agents/ export-ignore

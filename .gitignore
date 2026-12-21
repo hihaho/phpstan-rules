@@ -27,7 +27,6 @@ _ide_helper_models.php
 # Misc
 .DS_Store
 phpstan.neon
-/docs
 /coverage
 .claude/scheduled_tasks.lock
 /internal/

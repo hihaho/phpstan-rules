@@ -3,8 +3,8 @@
 Migration notes for each major-version bump of `hihaho/phpstan-rules`.
 
 For minor-version additions (new rules, new configuration keys), see
-[CHANGELOG.md](CHANGELOG.md) and the rule-specific sections in
-[README.md](README.md).
+[CHANGELOG.md](CHANGELOG.md) and the rule pages in
+[docs/](docs/README.md).
 
 ## Upgrading from 3.x to 4.0
 
