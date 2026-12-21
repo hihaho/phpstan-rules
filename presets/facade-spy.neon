@@ -1,0 +1,31 @@
+# Declares Mockery's shouldHaveReceived() and shouldNotHaveReceived() on every facade, so a test
+# that spies a facade can assert on it: Log::shouldHaveReceived('info')->once(). Each takes the
+# signature MockInterface declares, a phpstan/phpstan-mockery stub included.
+#
+# The methods exist only once a test spies the facade, so a call outside the test paths is still
+# reported, as hihaho.testing.facadeSpyOutsideTests. Left empty, the test paths are any file under
+# a tests directory (*/tests/*). Patterns set here replace that default; a relative one is
+# resolved against the working directory:
+#
+#     parameters:
+#         facadeSpyTestPaths:
+#             - tests/*
+
+parametersSchema:
+    facadeSpyTestPaths: listOf(string())
+
+parameters:
+    facadeSpyTestPaths: []
+
+services:
+    -
+        class: Hihaho\PhpstanRules\Reflection\FacadeSpyMethodsClassReflectionExtension
+        tags:
+            - phpstan.broker.methodsClassReflectionExtension
+    -
+        class: Hihaho\PhpstanRules\Rules\Testing\FacadeSpyOutsideTestsRule
+        arguments:
+            testPaths: %facadeSpyTestPaths%
+            workingDirectory: %currentWorkingDirectory%
+        tags:
+            - phpstan.rules.rule

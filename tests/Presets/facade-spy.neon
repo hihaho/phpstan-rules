@@ -1,0 +1,6 @@
+includes:
+    - ../../presets/facade-spy.neon
+
+parameters:
+    facadeSpyTestPaths:
+        - '*/stubs/facade-spy/tests/*'

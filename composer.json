@@ -23,6 +23,7 @@
             "tests/Rules/Exceptions/stubs/",
             "tests/Rules/Html/stubs/",
             "tests/ParameterClosureTypes/stubs/",
+            "tests/Rules/Testing/stubs/",
             "tests/ReturnTypes/stubs/routing/",
             "tests/ReturnTypes/stubs/routing/implicit/",
             "tests/ReturnTypes/stubs/artisan/"
@@ -54,6 +55,7 @@
         "laravel/pao": "^1.1",
         "laravel/pint": "^1.21",
         "league/mime-type-detection": "^1.16",
+        "mockery/mockery": "^1.6.13",
         "nikic/php-parser": "^5.4",
         "nunomaduro/collision": "^8.9",
         "orchestra/testbench": "^10.0||^11.0",
