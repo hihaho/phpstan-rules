@@ -1,0 +1,35 @@
+# Types a test's artisan() call, $this->artisan() and Pest's artisan(), as the PendingCommand it
+# returns while console output is mocked, instead of Laravel's PendingCommand|int. Requires
+# spaze/phpstan-disallowed-calls 4.9 or later.
+#
+# Laravel returns the exit code once a test turns console mocking off, so this preset also bans
+# the switches that do that at runtime: withoutMockingConsoleOutput(), Pest's helper of the same
+# name and any use of $mockConsoleOutput. A test class that declares $mockConsoleOutput = false
+# keeps the declared type for its own $this->artisan() calls.
+
+services:
+    -
+        class: Hihaho\PhpstanRules\ReturnTypes\ArtisanPendingCommandReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicMethodReturnTypeExtension
+    -
+        class: Hihaho\PhpstanRules\ReturnTypes\PestArtisanPendingCommandReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicFunctionReturnTypeExtension
+
+parameters:
+    disallowedMethodCalls:
+        -
+            method: 'Illuminate\Foundation\Testing\Concerns\InteractsWithConsole::withoutMockingConsoleOutput()'
+            message: 'artisan() would then return an int, not the PendingCommand the artisan-pending-command preset types it as'
+            errorIdentifier: 'hihaho.disallowed.consoleOutputMocking'
+    disallowedFunctionCalls:
+        -
+            function: 'Pest\Laravel\withoutMockingConsoleOutput()'
+            message: 'artisan() would then return an int, not the PendingCommand the artisan-pending-command preset types it as'
+            errorIdentifier: 'hihaho.disallowed.consoleOutputMocking'
+    disallowedProperties:
+        -
+            property: 'Illuminate\Foundation\Testing\Concerns\InteractsWithConsole::$mockConsoleOutput'
+            message: 'artisan() would then return an int, not the PendingCommand the artisan-pending-command preset types it as'
+            errorIdentifier: 'hihaho.disallowed.consoleOutputMocking'

@@ -1,0 +1,8 @@
+includes:
+    - ../../vendor/spaze/phpstan-disallowed-calls/extension.neon
+    - ../../extension.neon
+    - ../../presets/artisan-pending-command.neon
+
+parameters:
+    scanFiles:
+        - stubs/vendor/pest-laravel.php

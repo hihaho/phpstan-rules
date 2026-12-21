@@ -680,6 +680,17 @@ CarbonImmutable::make($value)->isPast();                     // still reported: 
 
 > **Expect a one-time cleanup.** A `?? throw`, `?->` or `=== null` check after a narrowed call is reported as unneeded (`nullCoalesce.expr`, `nullsafe.neverNull`, `identical.alwaysFalse`). With `treatPhpDocTypesAsCertain: false` these checks pass, because the native return type stays nullable. A closure or method that returns `?CarbonImmutable` only because of such a call gets `return.unusedType` either way.
 
+### Artisan `PendingCommand` typing (opt-in)
+
+Laravel declares a test's `artisan()` as `PendingCommand|int`, so `$this->artisan('…')->assertSuccessful()` reports `method.nonObject`. `artisan()` returns the exit code only after the test turns console mocking off. This preset types `$this->artisan()` and Pest's `artisan()` as `PendingCommand`, and bans the switches with [spaze/phpstan-disallowed-calls](https://github.com/spaze/phpstan-disallowed-calls) 4.9 or later, which it requires:
+
+```neon
+includes:
+    - vendor/hihaho/phpstan-rules/presets/artisan-pending-command.neon
+```
+
+It reports `withoutMockingConsoleOutput()`, Pest's helper of the same name, and any use of `$mockConsoleOutput`, as `hihaho.disallowed.consoleOutputMocking`. A test class that declares `$mockConsoleOutput = false` keeps `PendingCommand|int` for its own `$this->artisan()` calls. A local stub that narrows `InteractsWithConsole::artisan()` becomes redundant; the two do not conflict.
+
 ## Testing
 
 ```bash
