@@ -1,0 +1,30 @@
+# Types a test double of a final class as the class and the double's interface, such as
+# FinalService&MockInterface, instead of the never PHPStan makes of it. Include it only when
+# dg/bypass-finals removes the final keyword in the test run; without the package installed the
+# preset changes nothing.
+#
+# Covers Laravel's mock(), partialMock() and spy(), Mockery::mock() and Mockery::spy() (first
+# argument only), PHPUnit's createStub(), createConfiguredStub(), createMock(),
+# createConfiguredMock() and createPartialMock(), and a PHPDoc type such as
+# FinalService&MockInterface.
+
+services:
+    -
+        class: Hihaho\PhpstanRules\ReturnTypes\FinalClassMockTyper
+    -
+        class: Hihaho\PhpstanRules\ReturnTypes\FinalClassTestCaseMockReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicMethodReturnTypeExtension
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension
+    -
+        class: Hihaho\PhpstanRules\ReturnTypes\FinalClassMockeryReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension
+    -
+        class: Hihaho\PhpstanRules\IgnoreErrors\FinalClassMockUnresolvableReturnTypeIgnoreExtension
+        tags:
+            - phpstan.ignoreErrorExtension
+    -
+        class: Hihaho\PhpstanRules\PhpDoc\FinalClassMockTypeNodeResolverExtension
+        tags:
+            - phpstan.phpDoc.typeNodeResolverExtension
