@@ -7,8 +7,9 @@ use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Implicit route-model binding resolution without larastan — the skip cases assert a stable default
- * route() type, which the larastan-loaded {@see ImplicitRouteBindingReturnTypeExtensionTest} can't.
+ * Implicit route-model binding resolution without a Laravel extension — the skip cases assert the
+ * plain route() type, which {@see ImplicitRouteBindingReturnTypeExtensionTestCase} can't: larastan and
+ * calebdw/phpstan-laravel both widen it.
  */
 final class ImplicitRouteBindingStaticTest extends TypeInferenceTestCase
 {

@@ -10,8 +10,15 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * Explicit Route::model()/Route::bind() bindings take precedence over implicit (controller type-hint)
  * bindings for the same route parameter.
  */
-final class ImplicitRouteBindingPrecedenceTest extends TypeInferenceTestCase
+abstract class ImplicitRouteBindingPrecedenceTestCase extends TypeInferenceTestCase
 {
+    /**
+     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
+     *
+     * @return list<string>
+     */
+    abstract protected static function laravelExtensionConfigFiles(): array;
+
     /**
      * @return iterable<mixed>
      */
@@ -32,6 +39,9 @@ final class ImplicitRouteBindingPrecedenceTest extends TypeInferenceTestCase
     #[Override]
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/route-binding-precedence-config.neon'];
+        return [
+            ...static::laravelExtensionConfigFiles(),
+            __DIR__ . '/route-binding-precedence-config.neon',
+        ];
     }
 }

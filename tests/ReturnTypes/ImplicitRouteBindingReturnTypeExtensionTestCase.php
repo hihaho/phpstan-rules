@@ -7,16 +7,23 @@ use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Runs with larastan loaded, as every consumer does.
+ * Implicit (controller type-hint) route-model binding resolution.
  */
-final class CarbonStrictModeReturnTypeExtensionTest extends TypeInferenceTestCase
+abstract class ImplicitRouteBindingReturnTypeExtensionTestCase extends TypeInferenceTestCase
 {
+    /**
+     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
+     *
+     * @return list<string>
+     */
+    abstract protected static function laravelExtensionConfigFiles(): array;
+
     /**
      * @return iterable<mixed>
      */
     public static function dataFileAsserts(): iterable
     {
-        yield from self::gatherAssertTypes(__DIR__ . '/stubs/carbon/CarbonStrictModeTarget.php');
+        yield from self::gatherAssertTypes(__DIR__ . '/stubs/routing/implicit/ImplicitRouteBindingTarget.php');
     }
 
     #[DataProvider('dataFileAsserts')]
@@ -31,6 +38,9 @@ final class CarbonStrictModeReturnTypeExtensionTest extends TypeInferenceTestCas
     #[Override]
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/carbon-strict-mode-config.neon'];
+        return [
+            ...static::laravelExtensionConfigFiles(),
+            __DIR__ . '/route-binding-implicit-config.neon',
+        ];
     }
 }

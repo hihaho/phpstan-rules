@@ -9,13 +9,20 @@ use PHPStan\Testing\RuleTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
 /**
- * The fixture of {@see CarbonStrictModePresetTest} with only extension.neon loaded: the preset is
+ * The fixture of {@see CarbonStrictModePresetTestCase} without the preset: the preset is
  * opt-in, so every call is still nullable.
  *
  * @extends RuleTestCase<CallMethodsRule>
  */
-final class CarbonWithoutPresetTest extends RuleTestCase
+abstract class CarbonWithoutPresetTestCase extends RuleTestCase
 {
+    /**
+     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
+     *
+     * @return list<string>
+     */
+    abstract protected static function laravelExtensionConfigFiles(): array;
+
     #[Override]
     protected function getRule(): Rule
     {
@@ -25,7 +32,10 @@ final class CarbonWithoutPresetTest extends RuleTestCase
     #[Override]
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/carbon-without-preset.neon'];
+        return [
+            ...static::laravelExtensionConfigFiles(),
+            __DIR__ . '/carbon-without-preset.neon',
+        ];
     }
 
     #[Test]

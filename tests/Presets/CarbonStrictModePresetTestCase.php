@@ -14,8 +14,15 @@ use PHPUnit\Framework\Attributes\Test;
  *
  * @extends RuleTestCase<CallMethodsRule>
  */
-final class CarbonStrictModePresetTest extends RuleTestCase
+abstract class CarbonStrictModePresetTestCase extends RuleTestCase
 {
+    /**
+     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
+     *
+     * @return list<string>
+     */
+    abstract protected static function laravelExtensionConfigFiles(): array;
+
     #[Override]
     protected function getRule(): Rule
     {
@@ -25,7 +32,10 @@ final class CarbonStrictModePresetTest extends RuleTestCase
     #[Override]
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/carbon-strict-mode.neon'];
+        return [
+            ...static::laravelExtensionConfigFiles(),
+            __DIR__ . '/carbon-strict-mode.neon',
+        ];
     }
 
     #[Test]

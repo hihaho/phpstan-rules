@@ -17,6 +17,8 @@ For auto-fixes of class-naming and route-group conventions, see [`hihaho/rector-
 - PHPStan 2.1.8 or higher
 - Laravel 12.x or 13.x (via `illuminate/support` and `illuminate/database`)
 
+The rules need no Laravel extension for PHPStan. The Laravel type extensions and the presets are tested under both [larastan](https://github.com/larastan/larastan) and [calebdw/phpstan-laravel](https://github.com/calebdw/phpstan-laravel).
+
 ## Installation
 
 ```bash
@@ -591,7 +593,7 @@ Any PHPDoc type works. `$this`, `static` and `self` bind to the receiver, so a f
 
 ### Collection `values()->all()` list typing
 
-`CollectionListAllReturnTypeExtension` types `->values()->all()` on a `Collection`/`LazyCollection` as `list<TValue>` instead of `array<int, TValue>`, so a `@return list<T>` method needs no `array_values()` wrapper. It is registered automatically.
+`CollectionListAllReturnTypeExtension` types `->values()->all()` on a `Collection`/`LazyCollection` as `list<TValue>` instead of `array<int, TValue>`, so a `@return list<T>` method needs no `array_values()` wrapper. It is registered automatically. calebdw/phpstan-laravel 1.7 and later types this call the same way; the two work together.
 
 ```php
 /** @return list<int> */
@@ -651,7 +653,7 @@ public function scopeWithPublishedPosts(Builder $query): void
 }
 ```
 
-Nested relations (`'posts.comments'`) resolve to the last model, and a custom builder is kept. A relation it cannot prove keeps the default type.
+Nested relations (`'posts.comments'`) resolve to the last model, and a custom builder is kept. A relation it cannot prove keeps the default type. larastan 3.12 and later and calebdw/phpstan-laravel type these closures themselves, so the extension matters only on older larastan or without either; it gives the same types alongside them.
 
 > **Use `void` closures.** `Builder<TModel>` is invariant, so a closure that *returns* the narrowed builder (`fn ($q) => $q->where(...)`) reports `return.type: should return Builder<Model> but returns Builder<RelatedModel>`. The return value is ignored at runtime anyway.
 

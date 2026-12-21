@@ -7,12 +7,12 @@ use Illuminate\Http\Request;
 use function PHPStan\Testing\assertType;
 
 /**
- * Regression guard for the larastan environment. larastan ships its own broad `Request::route()`
- * return-type extension (`object|string|null`) and changes how facade calls surface from the default
- * analysis parser. This asserts the bound model still wins under larastan — the env every real
- * consumer runs, and the one the package's other tests don't exercise.
+ * Regression guard for the Laravel-extension environments. larastan and calebdw/phpstan-laravel each
+ * ship their own broad `Request::route()` return type (`object|string|null`), and larastan changes how
+ * facade calls surface from the default analysis parser. This asserts the bound model still wins
+ * under both.
  */
-final class RouteBindingLarastanTarget
+final class RouteBindingLaravelExtensionTarget
 {
     public function exercise(Request $request): void
     {
@@ -20,7 +20,7 @@ final class RouteBindingLarastanTarget
         assertType(Locale::class, $request->route('locale'));
         assertType(Subtitle::class, $request->route('subtitle'));
 
-        // Inherited boot() binding, resolved under larastan too.
+        // Inherited boot() binding, resolved under both extensions too.
         assertType(Locale::class, $request->route('inherited'));
     }
 }

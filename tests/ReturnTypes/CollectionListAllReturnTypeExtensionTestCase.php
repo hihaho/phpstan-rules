@@ -6,18 +6,21 @@ use Override;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-/**
- * Runs the route-binding extension with larastan loaded — the environment every real consumer uses,
- * which the {@see RouteBindingReturnTypeExtensionTest} (Laravel-only) cannot cover.
- */
-final class RouteBindingLarastanReturnTypeExtensionTest extends TypeInferenceTestCase
+abstract class CollectionListAllReturnTypeExtensionTestCase extends TypeInferenceTestCase
 {
+    /**
+     * The config files of the Laravel extension the test runs under, from a `Runs…` trait.
+     *
+     * @return list<string>
+     */
+    abstract protected static function laravelExtensionConfigFiles(): array;
+
     /**
      * @return iterable<mixed>
      */
     public static function dataFileAsserts(): iterable
     {
-        yield from self::gatherAssertTypes(__DIR__ . '/stubs/routing/RouteBindingLarastanTarget.php');
+        yield from self::gatherAssertTypes(__DIR__ . '/stubs/CollectionListAllTarget.php');
     }
 
     #[DataProvider('dataFileAsserts')]
@@ -32,6 +35,9 @@ final class RouteBindingLarastanReturnTypeExtensionTest extends TypeInferenceTes
     #[Override]
     public static function getAdditionalConfigFiles(): array
     {
-        return [__DIR__ . '/route-binding-larastan-config.neon'];
+        return [
+            ...static::laravelExtensionConfigFiles(),
+            __DIR__ . '/config.neon',
+        ];
     }
 }

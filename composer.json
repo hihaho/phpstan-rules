@@ -48,9 +48,11 @@
         "illuminate/support": "^12.0||^13.0"
     },
     "require-dev": {
+        "calebdw/phpstan-laravel": "^1.6",
         "larastan/larastan": "^3.0",
         "laravel/pao": "^1.1",
         "laravel/pint": "^1.21",
+        "league/mime-type-detection": "^1.16",
         "nikic/php-parser": "^5.4",
         "nunomaduro/collision": "^8.9",
         "orchestra/testbench": "^10.0||^11.0",
@@ -103,6 +105,7 @@
         },
         "phpstan/extension-installer": {
             "ignore": [
+                "calebdw/phpstan-laravel",
                 "larastan/larastan"
             ]
         }

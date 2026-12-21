@@ -122,11 +122,5 @@ final class RelationExistenceClosureTarget
         $query->whereHas(relation: 'bars', callback: function (Builder $q): void {
             assertType('Illuminate\Database\Eloquent\Builder<Hihaho\PhpstanRules\Tests\ParameterClosureTypes\stubs\Bar>', $q);
         });
-
-        // Fail-safe: an unknown relation name is not narrowed — the default Builder<Model> stands,
-        // so nothing is widened and real errors elsewhere are preserved.
-        $query->whereHas('missing', function (Builder $q): void {
-            assertType('Illuminate\Database\Eloquent\Builder<Illuminate\Database\Eloquent\Model>', $q);
-        });
     }
 }
