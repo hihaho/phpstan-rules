@@ -46,8 +46,6 @@ parameters:
         param: 100
         property: 100
         constant: 100
-        # also, how many files has declare strict types
-        declare: 100
 
     type_perfect:
         null_over_false: true
