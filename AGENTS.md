@@ -85,9 +85,9 @@ composer qa                  # Run format, rector, phpstan, test
 ## Quality Standards
 
 - PHPStan level: `max`
-- Type coverage: 100% (return, param, property, declare)
+- Type coverage: 100% (return, param, property, constant)
 - Cognitive complexity: class max 35 (allows combined rules), function max 10
-- Code style: Laravel Pint with `laravel` preset
+- Code style: Laravel Pint with `laravel` preset; its `declare_strict_types` rule requires `declare(strict_types=1)` in every file
 
 ---
 
