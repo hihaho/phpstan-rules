@@ -61,8 +61,7 @@ final class InheritableSettingReadRuleTest extends RuleTestCase
     #[Test]
     public function rejects_an_unknown_class(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Parameter inheritableSettings: 'App\\Missing' is not an existing class.");
+        $this->expectExceptionObject(new InvalidArgumentException("Parameter inheritableSettings: 'App\\Missing' is not an existing class."));
 
         new InheritableSettingReadRule(['App\\Missing' => ['autoplay']], self::createReflectionProvider());
     }

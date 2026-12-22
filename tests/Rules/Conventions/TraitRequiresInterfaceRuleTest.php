@@ -145,8 +145,7 @@ final class TraitRequiresInterfaceRuleTest extends RuleTestCase
     {
         $this->traitRequiresInterface = ['App\Enums\Concerns\MissingTrait' => self::LOCALIZATION_INTERFACE];
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Parameter traitRequiresInterface: 'App\Enums\Concerns\MissingTrait' is not an existing trait.");
+        $this->expectExceptionObject(new InvalidArgumentException("Parameter traitRequiresInterface: 'App\Enums\Concerns\MissingTrait' is not an existing trait."));
 
         $this->analyse([__DIR__ . '/stubs/MissingLocalizedContractStub.php'], []);
     }
@@ -156,8 +155,7 @@ final class TraitRequiresInterfaceRuleTest extends RuleTestCase
     {
         $this->traitRequiresInterface = [self::LOCALIZATION_INTERFACE => self::LOCALIZATION_INTERFACE];
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Parameter traitRequiresInterface: 'App\Enums\Contracts\LocalizedEnumContractStub' is not an existing trait.");
+        $this->expectExceptionObject(new InvalidArgumentException("Parameter traitRequiresInterface: 'App\Enums\Contracts\LocalizedEnumContractStub' is not an existing trait."));
 
         $this->analyse([__DIR__ . '/stubs/MissingLocalizedContractStub.php'], []);
     }
@@ -167,8 +165,7 @@ final class TraitRequiresInterfaceRuleTest extends RuleTestCase
     {
         $this->traitRequiresInterface = [self::LOCALIZATION_TRAIT => 'App\Enums\Contracts\MissingContract'];
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Parameter traitRequiresInterface: 'App\Enums\Contracts\MissingContract' is not an existing interface.");
+        $this->expectExceptionObject(new InvalidArgumentException("Parameter traitRequiresInterface: 'App\Enums\Contracts\MissingContract' is not an existing interface."));
 
         $this->analyse([__DIR__ . '/stubs/MissingLocalizedContractStub.php'], []);
     }
@@ -178,8 +175,7 @@ final class TraitRequiresInterfaceRuleTest extends RuleTestCase
     {
         $this->traitRequiresInterface = [self::LOCALIZATION_TRAIT => self::LOCALIZATION_TRAIT];
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("Parameter traitRequiresInterface: 'App\Enums\Concerns\HasLocalizationStub' is not an existing interface.");
+        $this->expectExceptionObject(new InvalidArgumentException("Parameter traitRequiresInterface: 'App\Enums\Concerns\HasLocalizationStub' is not an existing interface."));
 
         $this->analyse([__DIR__ . '/stubs/MissingLocalizedContractStub.php'], []);
     }
