@@ -2,6 +2,20 @@
 
 All notable changes to `hihaho/phpstan-rules` will be documented in this file.
 
+## v4.4.0 - 2026-12-22
+
+<!-- verified-sha: 6c6ec9d4d82d683123ee9558c6dd825643afedfa -->
+
+### Added
+
+- Laravel's `str($value)` is now typed as `Stringable` when `$value` can be null, so `str($nullable)->slug()` no longer reports an error. The extension loads automatically. See [`str()` helper typing](https://github.com/hihaho/phpstan-rules/blob/main/docs/type-extensions/str-helper.md).
+
+### Internal
+
+- Tested the new type without a Laravel extension, under larastan and under calebdw/phpstan-laravel.
+
+**Full changelog**: https://github.com/hihaho/phpstan-rules/compare/v4.3.0...v4.4.0
+
 ## v4.3.0 - 2026-12-21
 
 <!-- verified-sha: ff9ac3e38b95cf2bd8d84b555d2613503501e5b1 -->
