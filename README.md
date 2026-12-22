@@ -90,6 +90,7 @@ includes:
 |---|---|---|
 | [Stubbed methods](https://github.com/hihaho/phpstan-rules/blob/main/docs/type-extensions/stubbed-methods.md) | runtime-only instance methods, such as Faker providers and macros, as a configured return type | `stubbedMethods` |
 | [Collection `values()->all()` list typing](https://github.com/hihaho/phpstan-rules/blob/main/docs/type-extensions/collection-list.md) | `->values()->all()` on a collection as `list<TValue>` | none |
+| [`str()` helper typing](https://github.com/hihaho/phpstan-rules/blob/main/docs/type-extensions/str-helper.md) | `str($value)` as `Stringable`, also when `$value` can be null | none |
 | [Route-model binding typing](https://github.com/hihaho/phpstan-rules/blob/main/docs/type-extensions/route-binding.md) | `$request->route('x')` as the model bound to `x` | `routeBindingProviders`, `routeFiles` |
 | [Relation-existence closure builder typing](https://github.com/hihaho/phpstan-rules/blob/main/docs/type-extensions/relation-existence-closures.md) | the closure of `whereHas()` and related methods as the related model's builder | none |
 

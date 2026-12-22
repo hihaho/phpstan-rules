@@ -306,6 +306,10 @@ services:
         tags:
             - phpstan.broker.dynamicMethodReturnTypeExtension
     -
+        class: Hihaho\PhpstanRules\ReturnTypes\StrHelperReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicFunctionReturnTypeExtension
+    -
         class: Hihaho\PhpstanRules\ReturnTypes\ImplicitRouteBindingResolver
         arguments:
             routeFiles: %routeFiles%

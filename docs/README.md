@@ -27,5 +27,6 @@ Installation and requirements are in the [README](../README.md).
 
 - [Stubbed methods](type-extensions/stubbed-methods.md)
 - [Collection `values()->all()` list typing](type-extensions/collection-list.md)
+- [`str()` helper typing](type-extensions/str-helper.md)
 - [Route-model binding typing](type-extensions/route-binding.md)
 - [Relation-existence closure builder typing](type-extensions/relation-existence-closures.md)
