@@ -1,6 +1,7 @@
 # Declares Mockery's shouldHaveReceived() and shouldNotHaveReceived() on every facade, so a test
 # that spies a facade can assert on it: Log::shouldHaveReceived('info')->once(). Each takes the
-# signature MockInterface declares, a phpstan/phpstan-mockery stub included.
+# signature MockInterface declares, a phpstan/phpstan-mockery stub included. Laravel 13.50 and
+# later declare both methods themselves; there the preset only sets the return type.
 #
 # The methods exist only once a test spies the facade, so a call outside the test paths is still
 # reported, as hihaho.testing.facadeSpyOutsideTests. Left empty, the test paths are any file under
@@ -22,6 +23,10 @@ services:
         class: Hihaho\PhpstanRules\Reflection\FacadeSpyMethodsClassReflectionExtension
         tags:
             - phpstan.broker.methodsClassReflectionExtension
+    -
+        class: Hihaho\PhpstanRules\ReturnTypes\FacadeSpyReturnTypeExtension
+        tags:
+            - phpstan.broker.dynamicStaticMethodReturnTypeExtension
     -
         class: Hihaho\PhpstanRules\Rules\Testing\FacadeSpyOutsideTestsRule
         arguments:

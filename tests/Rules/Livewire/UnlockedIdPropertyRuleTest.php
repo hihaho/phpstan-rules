@@ -3,6 +3,7 @@
 namespace Hihaho\PhpstanRules\Tests\Rules\Livewire;
 
 use Hihaho\PhpstanRules\Rules\Livewire\UnlockedIdPropertyRule;
+use Livewire\Component;
 use Override;
 use PHPStan\Rules\Rule;
 use PHPStan\Testing\RuleTestCase;
@@ -78,7 +79,7 @@ final class UnlockedIdPropertyRuleTest extends RuleTestCase
 
         $this->assertCount(1, $errors);
         $this->assertSame(10, $errors[0]->getLine());
-        $this->assertStringStartsWith('Public Livewire property Livewire\Component@anonymous', $errors[0]->getMessage());
+        $this->assertStringStartsWith('Public Livewire property ' . Component::class . '@anonymous', $errors[0]->getMessage());
         $this->assertStringEndsWith('::$videoId holds an id but is not #[Locked], so the browser can change it.', $errors[0]->getMessage());
     }
 
