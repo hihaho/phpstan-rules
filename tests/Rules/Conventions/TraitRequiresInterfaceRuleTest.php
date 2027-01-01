@@ -30,9 +30,9 @@ final class TraitRequiresInterfaceRuleTest extends RuleTestCase
 
     private const string SIDE_MENU_INTERFACE = SideMenuContractStub::class;
 
-    private const string LOCALIZATION_TIP = 'Add App\Enums\Contracts\LocalizedEnumContractStub to the implements clause so the contract can be relied on statically.';
+    private const string LOCALIZATION_TIP = 'Add ' . LocalizedEnumContractStub::class . ' to the implements clause so the contract can be relied on statically.';
 
-    private const string SIDE_MENU_TIP = 'Add App\Enums\Contracts\SideMenuContractStub to the implements clause so the contract can be relied on statically.';
+    private const string SIDE_MENU_TIP = 'Add ' . SideMenuContractStub::class . ' to the implements clause so the contract can be relied on statically.';
 
     /**
      * @var array<string, string>
@@ -121,7 +121,7 @@ final class TraitRequiresInterfaceRuleTest extends RuleTestCase
         $this->analyse([__DIR__ . '/stubs/TransitiveTraitStub.php'], [
             [$this->localizationMessage(TransitiveTraitStub::class), 7, self::LOCALIZATION_TIP],
             [
-                'App\Enums\TransitiveTraitStub uses SideMenuStub but does not implement SideMenuContractStub.',
+                TransitiveTraitStub::class . ' uses SideMenuStub but does not implement SideMenuContractStub.',
                 7,
                 self::SIDE_MENU_TIP,
             ],
