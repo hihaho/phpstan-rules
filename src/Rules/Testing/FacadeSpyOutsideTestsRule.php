@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PHPStan\Analyser\Scope;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
@@ -65,7 +66,7 @@ final readonly class FacadeSpyOutsideTestsRule implements Rule
             : $scope->getType($node->class)->getObjectTypeOrClassStringObjectType();
 
         foreach ($calledOn->getObjectClassReflections() as $classReflection) {
-            if ($classReflection->is(Facade::class) && ! $classReflection->hasNativeMethod($node->name->toString())) {
+            if ($classReflection->is(Facade::class) && ! $this->declaresItsOwn($classReflection, $node->name->toString())) {
                 return [
                     RuleErrorBuilder::message("Call to Mockery spy method {$classReflection->getDisplayName()}::{$node->name->toString()}() outside the test paths: a facade has it only after a test spies the facade.")
                         ->identifier('hihaho.testing.facadeSpyOutsideTests')
@@ -75,6 +76,15 @@ final readonly class FacadeSpyOutsideTestsRule implements Rule
         }
 
         return [];
+    }
+
+    /**
+     * Laravel 13.50 and later declare the spy methods on `Facade`, where they still need a spied root.
+     */
+    private function declaresItsOwn(ClassReflection $facade, string $methodName): bool
+    {
+        return $facade->hasNativeMethod($methodName)
+            && $facade->getNativeMethod($methodName)->getDeclaringClass()->getName() !== Facade::class;
     }
 
     private function isTestFile(string $file): bool
