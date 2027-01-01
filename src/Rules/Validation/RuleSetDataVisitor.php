@@ -16,9 +16,9 @@ use PhpParser\Node\Identifier;
 use PhpParser\NodeVisitorAbstract;
 
 /**
- * Marks each expression whose value goes only into the data argument of a `check()` or `validate()`
- * call, and stores the object that the call is made on. An expression that the data also leaves
- * another way is not marked: an assignment, a closure body or the argument of another call.
+ * Marks the expressions that supply the data argument of a `check()` or `validate()` call, and stores
+ * the object that the call is made on. Only shapes that cannot pass the data elsewhere are followed:
+ * not an assignment, a closure body or a chained call with arguments, such as `->each($store)`.
  */
 final class RuleSetDataVisitor extends NodeVisitorAbstract
 {
@@ -63,7 +63,7 @@ final class RuleSetDataVisitor extends NodeVisitorAbstract
     private function partsOf(Expr $expr): array
     {
         return match (true) {
-            $expr instanceof MethodCall, $expr instanceof NullsafeMethodCall => [$expr->var],
+            $expr instanceof MethodCall, $expr instanceof NullsafeMethodCall => $expr->args === [] ? [$expr->var] : [],
             $expr instanceof Array_ => array_column($expr->items, 'value'),
             $expr instanceof Cast => [$expr->expr],
             $expr instanceof Coalesce => [$expr->left, $expr->right],

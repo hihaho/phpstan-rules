@@ -18,6 +18,7 @@ final class RequestDataEscapingRuleSetStub
 
             return [];
         })());
+        $rules->check($request->collect()->each($store)->all());
 
         $store($input, $name);
     }

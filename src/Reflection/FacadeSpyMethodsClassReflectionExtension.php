@@ -13,7 +13,8 @@ use PHPStan\Reflection\ReflectionProvider;
 
 /**
  * `Facade::spy()` swaps the facade's root for a Mockery spy and `__callStatic()` forwards to it, so
- * each method takes `MockInterface`'s signature. Load it only with {@see FacadeSpyOutsideTestsRule},
+ * each method takes `MockInterface`'s signature. Laravel 13.50 and later declare the methods on
+ * `Facade`, and that declaration wins. Load it only with {@see FacadeSpyOutsideTestsRule},
  * as `presets/facade-spy.neon` does.
  */
 final readonly class FacadeSpyMethodsClassReflectionExtension implements MethodsClassReflectionExtension

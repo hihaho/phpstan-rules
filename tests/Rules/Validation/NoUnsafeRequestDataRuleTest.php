@@ -93,6 +93,7 @@ final class NoUnsafeRequestDataRuleTest extends RuleTestCase
             [sprintf(self::MESSAGE_PATTERN, 'input'), 14, self::TIP],
             [sprintf(self::MESSAGE_PATTERN, 'all'), 15, self::TIP],
             [sprintf(self::MESSAGE_PATTERN, 'all'), 17, self::TIP],
+            [sprintf(self::MESSAGE_PATTERN, 'collect'), 21, self::TIP],
         ]);
     }
 

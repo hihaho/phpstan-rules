@@ -15,7 +15,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 
 /**
- * {@see FacadeSpyMethodsClassReflectionExtension} declares these on every facade, but they exist
+ * {@see FacadeSpyMethodsClassReflectionExtension} declares these on every facade, but they work
  * only once a test spies it: anywhere else the call reaches the real root and fails.
  *
  * @implements Rule<StaticCall>

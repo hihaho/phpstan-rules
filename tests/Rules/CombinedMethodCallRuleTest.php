@@ -187,6 +187,7 @@ final class CombinedMethodCallRuleTest extends RuleTestCase
             [sprintf(self::UNSAFE_DATA_PATTERN, 'input'), 14, self::UNSAFE_DATA_TIP],
             [sprintf(self::UNSAFE_DATA_PATTERN, 'all'), 15, self::UNSAFE_DATA_TIP],
             [sprintf(self::UNSAFE_DATA_PATTERN, 'all'), 17, self::UNSAFE_DATA_TIP],
+            [sprintf(self::UNSAFE_DATA_PATTERN, 'collect'), 21, self::UNSAFE_DATA_TIP],
         ]);
     }
 
