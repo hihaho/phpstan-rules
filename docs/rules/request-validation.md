@@ -33,7 +33,7 @@ final class StoreUserController
 - Reads on a `FormRequest` are flagged too: its inherited readers still return keys outside `rules()`.
 - Reads from `$this` inside a `Request` subclass, including your own `FormRequest` bases, are exempt. `UnvalidatedFormRequestFieldRule` covers that exemption from the other side: it flags `$this->boolean('submit_redirect')` when `rules()` never declares `submit_redirect`.
 - `UnvalidatedFormRequestFieldRule` only reads a literal `return [...]` from `rules()`, including one on a base class; a nested rule key such as `address.street` covers a read of `address`. A `rules()` it cannot read statically, or a class that overrides `prepareForValidation()`, `validationData()` or `all()`, is skipped.
-- Data passed straight to `check()` or `validate()` of a `SanderMuller\FluentValidation\RuleSet` is not flagged by `NoUnsafeRequestDataRule`, because the rule set validates it: `$rules->check($request->all())`.
+- Data passed straight to `check()` or `validate()` of a `SanderMuller\FluentValidation\RuleSet` is not flagged by `NoUnsafeRequestDataRule`, because the rule set validates it: `$rules->check($request->all())`. A read that is also assigned or given to another call is still reported: `$rules->check($input = $request->all())`.
 - Not flagged: zero-argument `request()`, static calls on `Illuminate\Http\Request` itself (`Request::capture()`), ArrayAccess (`$request['x']`), magic properties (`$request->x`) and `InputBag` reads (`$request->query->get('x')`, `->headers`, `->cookies`). Watch the `InputBag` path in code review so it does not become a way around the rule.
 
 ## Configuration

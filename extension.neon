@@ -155,6 +155,10 @@ services:
         tags:
             - phpstan.rules.rule
     -
+        class: Hihaho\PhpstanRules\Rules\Validation\RuleSetDataVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
         class: Hihaho\PhpstanRules\Rules\CombinedMethodCallRule
         arguments:
             unsafeMethods: %noUnsafeRequestData.unsafeMethods%

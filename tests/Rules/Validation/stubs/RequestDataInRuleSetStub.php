@@ -19,6 +19,9 @@ final class RequestDataInRuleSetStub
         $rules->prepare($request->all());
         $this->check($request->all());
         $rules->check($request->all())->merge($request->all());
+
+        $rules?->check((array) ($request->input('user') ?? $request->collect()->toArray()));
+        $rules->validate($request->boolean('full') ? $request->all() : []);
     }
 
     /**

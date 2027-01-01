@@ -13,7 +13,7 @@ Log::shouldHaveRecieved('info');                             // still reported
 Log::shouldHaveReceived('info')->onse();                     // still reported
 ```
 
-- Laravel 13.50 and later declare both methods on `Facade`, with a union return type that reports `->once()` as undefined. There the preset only sets the return type, so Laravel's parameter types apply: a closure as the second argument is reported.
+- Laravel 13.50 and later declare both methods on `Facade`; in 13.50.0 with a union return type that reports `->once()` as undefined. There the preset only sets the return type, so Laravel's parameter types apply: a closure as the second argument is reported.
 - Outside a test the call reaches the real facade root and fails, so the preset reports it there as `hihaho.testing.facadeSpyOutsideTests`.
 - By default any file under a `tests` directory (`*/tests/*`) is a test. Patterns set in `facadeSpyTestPaths` replace that default; a relative pattern is resolved against the working directory:
   ```neon

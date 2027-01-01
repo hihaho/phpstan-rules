@@ -2,15 +2,17 @@
 
 namespace Hihaho\PhpstanRules\Traits;
 
+use Hihaho\PhpstanRules\Rules\Validation\RuleSetDataVisitor;
 use Illuminate\Http\Request;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\MethodCall;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ClassReflection;
-use PHPStan\Reflection\MethodReflection;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
 use PHPStan\Type\Type;
+use PHPStan\Type\TypeCombinator;
 
 /**
  * Shared detection for "reading unvalidated request data via an unsafe method
@@ -52,7 +54,7 @@ trait DetectsUnsafeRequestData
             return null;
         }
 
-        if ($this->unsafeRequestDataIsValidatedByRuleSet($scope)) {
+        if ($this->unsafeRequestDataIsValidatedByRuleSet($node, $scope)) {
             return null;
         }
 
@@ -65,20 +67,14 @@ trait DetectsUnsafeRequestData
             ->build();
     }
 
-    /**
-     * True when the read is the data argument of `RuleSet::check()` or
-     * `RuleSet::validate()`. Only the innermost call counts, so a read inside
-     * `$rules->check($this->store($request->all()))` is still reported.
-     */
-    private function unsafeRequestDataIsValidatedByRuleSet(Scope $scope): bool
+    private function unsafeRequestDataIsValidatedByRuleSet(MethodCall $node, Scope $scope): bool
     {
-        $callStack = $scope->getFunctionCallStackWithParameters();
-        [$callee, $parameter] = $callStack[count($callStack) - 1] ?? [null, null];
+        $receiver = $node->getAttribute(RuleSetDataVisitor::ATTRIBUTE);
 
-        return $callee instanceof MethodReflection
-            && in_array(strtolower($callee->getName()), ['check', 'validate'], true)
-            && $callee->getDeclaringClass()->is('SanderMuller\FluentValidation\RuleSet')
-            && $parameter?->getName() === 'data';
+        return $receiver instanceof Expr
+            && new ObjectType('SanderMuller\FluentValidation\RuleSet')
+                ->isSuperTypeOf(TypeCombinator::removeNull($scope->getType($receiver)))
+                ->yes();
     }
 
     private function unsafeRequestScopeIsRequest(Scope $scope): bool

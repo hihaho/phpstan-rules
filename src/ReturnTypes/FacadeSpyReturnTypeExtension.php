@@ -15,8 +15,9 @@ use PHPStan\Type\DynamicStaticMethodReturnTypeExtension;
 use PHPStan\Type\Type;
 
 /**
- * Laravel 13.50 and later declare the spy methods on `Facade` with a union return type, on which
- * `->once()` is undefined. The call returns what the spy's own method returns.
+ * Laravel 13.50.0 declares the spy methods on `Facade` with a union return type, on which
+ * `->once()` is undefined (fixed by laravel/framework#63270). The call returns what the spy's own
+ * method returns.
  *
  * It is an extension rather than a stub because Larastan and phpstan-laravel already stub `Facade`,
  * and PHPStan does not merge two stubs of one class.

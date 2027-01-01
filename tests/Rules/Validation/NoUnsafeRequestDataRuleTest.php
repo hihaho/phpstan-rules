@@ -31,6 +31,15 @@ final class NoUnsafeRequestDataRuleTest extends RuleTestCase
         );
     }
 
+    /**
+     * @return list<string>
+     */
+    #[Override]
+    public static function getAdditionalConfigFiles(): array
+    {
+        return [__DIR__ . '/config.neon'];
+    }
+
     #[Test]
     public function flags_unsafe_methods_on_illuminate_request_in_controller(): void
     {
@@ -72,6 +81,18 @@ final class NoUnsafeRequestDataRuleTest extends RuleTestCase
             [sprintf(self::MESSAGE_PATTERN, 'all'), 19, self::TIP],
             [sprintf(self::MESSAGE_PATTERN, 'all'), 20, self::TIP],
             [sprintf(self::MESSAGE_PATTERN, 'all'), 21, self::TIP],
+            [sprintf(self::MESSAGE_PATTERN, 'boolean'), 24, self::TIP],
+        ]);
+    }
+
+    #[Test]
+    public function flags_data_that_also_escapes_from_the_rule_set_argument(): void
+    {
+        $this->analyse([__DIR__ . '/stubs/RequestDataEscapingRuleSetStub.php'], [
+            [sprintf(self::MESSAGE_PATTERN, 'all'), 13, self::TIP],
+            [sprintf(self::MESSAGE_PATTERN, 'input'), 14, self::TIP],
+            [sprintf(self::MESSAGE_PATTERN, 'all'), 15, self::TIP],
+            [sprintf(self::MESSAGE_PATTERN, 'all'), 17, self::TIP],
         ]);
     }
 

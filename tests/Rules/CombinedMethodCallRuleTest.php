@@ -48,6 +48,15 @@ final class CombinedMethodCallRuleTest extends RuleTestCase
         );
     }
 
+    /**
+     * @return list<string>
+     */
+    #[Override]
+    public static function getAdditionalConfigFiles(): array
+    {
+        return [__DIR__ . '/Validation/config.neon'];
+    }
+
     private function unvalidatedTip(string $key): string
     {
         return "Add '{$key}' to rules(), or if it is intentionally unvalidated suppress with @phpstan-ignore-next-line hihaho.validation.unvalidatedFormRequestField.";
@@ -168,6 +177,17 @@ final class CombinedMethodCallRuleTest extends RuleTestCase
     public function does_not_flag_validated_access_patterns(): void
     {
         $this->analyse([__DIR__ . '/Validation/stubs/ValidatedAccessStub.php'], []);
+    }
+
+    #[Test]
+    public function flags_data_that_also_escapes_from_the_rule_set_argument(): void
+    {
+        $this->analyse([__DIR__ . '/Validation/stubs/RequestDataEscapingRuleSetStub.php'], [
+            [sprintf(self::UNSAFE_DATA_PATTERN, 'all'), 13, self::UNSAFE_DATA_TIP],
+            [sprintf(self::UNSAFE_DATA_PATTERN, 'input'), 14, self::UNSAFE_DATA_TIP],
+            [sprintf(self::UNSAFE_DATA_PATTERN, 'all'), 15, self::UNSAFE_DATA_TIP],
+            [sprintf(self::UNSAFE_DATA_PATTERN, 'all'), 17, self::UNSAFE_DATA_TIP],
+        ]);
     }
 
     #[Test]
