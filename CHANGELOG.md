@@ -2,6 +2,18 @@
 
 All notable changes to `hihaho/phpstan-rules` will be documented in this file.
 
+## v4.4.1 - 2027-01-01
+
+<!-- verified-sha: 9e79e2ebb9b5605da3d478abef03fe88fc87ffa9 -->
+
+### Fixed
+
+- `noUnsafeRequestData` no longer reports request data passed straight to `check()` or `validate()` of a fluent `RuleSet` (#129).
+- The `facade-spy.neon` preset types `Log::shouldHaveReceived('info')->once()` correctly on Laravel 13.50 (#130).
+- The `facade-spy.neon` preset again reports spy assertions outside tests on Laravel 13.50 (#130).
+
+**Full changelog**: https://github.com/hihaho/phpstan-rules/compare/v4.4.0...v4.4.1
+
 ## v4.4.0 - 2026-12-22
 
 <!-- verified-sha: 6c6ec9d4d82d683123ee9558c6dd825643afedfa -->
