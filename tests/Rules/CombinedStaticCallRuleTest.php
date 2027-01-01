@@ -98,11 +98,11 @@ final class CombinedStaticCallRuleTest extends RuleTestCase
     {
         $this->analyse([__DIR__ . '/stubs/FacadeAliasInClass.php'], [
             [
-                'Disallowed usage of `Route` facade alias, use `Illuminate\Support\Facades\Route`. A facade alias can only be used in Blade.',
+                'Disallowed usage of `Route` facade alias, use `' . Route::class . '`. A facade alias can only be used in Blade.',
                 12,
             ],
             [
-                'Disallowed usage of `Custom` facade alias, use `App\Facades\Custom`. A facade alias can only be used in Blade.',
+                'Disallowed usage of `Custom` facade alias, use `' . Custom::class . '`. A facade alias can only be used in Blade.',
                 14,
             ],
         ]);
