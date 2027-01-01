@@ -2,6 +2,8 @@
 
 namespace Hihaho\PhpstanRules\Tests\Presets;
 
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Override;
 use PHPStan\Rules\Methods\CallMethodsRule;
 use PHPStan\Rules\Rule;
@@ -37,11 +39,11 @@ abstract class CarbonWithoutPresetTestCase extends RuleTestCase
     public function extension_neon_alone_leaves_every_call_nullable(): void
     {
         $this->analyse([__DIR__ . '/stubs/carbon-strict-mode.php'], [
-            ['Cannot call method isPast() on Carbon\CarbonImmutable|null.', 16],
-            ['Cannot call method isPast() on Carbon\Carbon|null.', 17],
-            ['Cannot call method isPast() on Illuminate\Support\Carbon|null.', 18],
-            ['Cannot call method isPast() on Carbon\CarbonImmutable|null.', 19],
-            ['Cannot call method isPast() on Carbon\CarbonImmutable|null.', 20],
+            ['Cannot call method isPast() on ' . CarbonImmutable::class . '|null.', 16],
+            ['Cannot call method isPast() on ' . Carbon::class . '|null.', 17],
+            ['Cannot call method isPast() on ' . \Illuminate\Support\Carbon::class . '|null.', 18],
+            ['Cannot call method isPast() on ' . CarbonImmutable::class . '|null.', 19],
+            ['Cannot call method isPast() on ' . CarbonImmutable::class . '|null.', 20],
         ]);
     }
 }
