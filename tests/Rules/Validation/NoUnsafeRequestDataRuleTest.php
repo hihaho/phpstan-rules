@@ -64,6 +64,18 @@ final class NoUnsafeRequestDataRuleTest extends RuleTestCase
     }
 
     #[Test]
+    public function only_allows_the_data_that_a_fluent_rule_set_validates(): void
+    {
+        $this->analyse([__DIR__ . '/stubs/RequestDataInRuleSetStub.php'], [
+            [sprintf(self::MESSAGE_PATTERN, 'all'), 17, self::TIP],
+            [sprintf(self::MESSAGE_PATTERN, 'only'), 18, self::TIP],
+            [sprintf(self::MESSAGE_PATTERN, 'all'), 19, self::TIP],
+            [sprintf(self::MESSAGE_PATTERN, 'all'), 20, self::TIP],
+            [sprintf(self::MESSAGE_PATTERN, 'all'), 21, self::TIP],
+        ]);
+    }
+
+    #[Test]
     public function does_not_flag_code_outside_configured_namespace(): void
     {
         $this->analyse([__DIR__ . '/stubs/VendorNamespaceStub.php'], []);

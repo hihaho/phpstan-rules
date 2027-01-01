@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use PhpParser\Node\Expr\MethodCall;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ClassReflection;
+use PHPStan\Reflection\MethodReflection;
 use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\RuleErrorBuilder;
 use PHPStan\Type\ObjectType;
@@ -51,6 +52,10 @@ trait DetectsUnsafeRequestData
             return null;
         }
 
+        if ($this->unsafeRequestDataIsValidatedByRuleSet($scope)) {
+            return null;
+        }
+
         return RuleErrorBuilder::message(sprintf(
             'Reading unvalidated request data via %s() is not allowed. Use a FormRequest, $request->validated(), or $request->safe().',
             $methodName,
@@ -58,6 +63,22 @@ trait DetectsUnsafeRequestData
             ->identifier('hihaho.validation.noUnsafeRequestData')
             ->tip('Use $request->validated() or $request->safe() to consume validated data. For Stringable/int/bool accessors, $request->safe()->string(\'key\') mirrors $request->string(\'key\') against validated input.')
             ->build();
+    }
+
+    /**
+     * True when the read is the data argument of `RuleSet::check()` or
+     * `RuleSet::validate()`. Only the innermost call counts, so a read inside
+     * `$rules->check($this->store($request->all()))` is still reported.
+     */
+    private function unsafeRequestDataIsValidatedByRuleSet(Scope $scope): bool
+    {
+        $callStack = $scope->getFunctionCallStackWithParameters();
+        [$callee, $parameter] = $callStack[count($callStack) - 1] ?? [null, null];
+
+        return $callee instanceof MethodReflection
+            && in_array(strtolower($callee->getName()), ['check', 'validate'], true)
+            && $callee->getDeclaringClass()->is('SanderMuller\FluentValidation\RuleSet')
+            && $parameter?->getName() === 'data';
     }
 
     private function unsafeRequestScopeIsRequest(Scope $scope): bool
