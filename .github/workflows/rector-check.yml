@@ -52,6 +52,8 @@ jobs:
       # cache-prune.yml deletes superseded entries.
       # Rector writes PHPStan's reflection cache into .cache/phpstan (see rector.php).
       # cache/nette.configurator is left out, as in phpstan.yml.
+      # No restore key falls back to a cache from other packages: Rector does not notice
+      # an update of a rule package, so such a cache would hide new findings.
       - name: Restore Rector cache
         id: rector_cache
         uses: actions/cache/restore@v6
@@ -62,7 +64,6 @@ jobs:
           key: rector-cache-${{ hashFiles('composer.lock', 'rector.php') }}-${{ github.sha }}
           restore-keys: |
             rector-cache-${{ hashFiles('composer.lock', 'rector.php') }}-
-            rector-cache-
 
       - name: Ensure Rector cache directories exist
         run: mkdir -p .cache/rector .cache/phpstan
