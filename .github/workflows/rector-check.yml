@@ -68,10 +68,18 @@ jobs:
         run: mkdir -p .cache/rector .cache/phpstan
 
       - name: Run Rector (dry-run)
+        id: rector
         run: vendor/bin/rector process --dry-run
 
+      # Also after a failed run: Rector caches only files that it finished without a
+      # finding, so the next run still reports the failure. Without this, every pull
+      # request checks again the files that a failed run on main already checked.
       - name: Save Rector cache
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.rector_cache.outputs.cache-hit != 'true'
+        if: >-
+          ${{ ! cancelled()
+          && github.event_name == 'push' && github.ref == 'refs/heads/main'
+          && steps.rector.outcome != 'skipped'
+          && steps.rector_cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
           path: |
